@@ -236,6 +236,41 @@ img, svg {
   box-shadow: var(--card-shadow);
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
   will-change: transform, box-shadow;
+  overflow: hidden;
+}
+
+/* Shimmer light sweep on hover */
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(0, 210, 255, 0.07) 50%,
+    rgba(49, 109, 239, 0.1) 60%,
+    transparent 80%
+  );
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glass-card:hover::before {
+  left: 150%;
+}
+
+[data-theme="light"] .glass-card::before {
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(37, 99, 235, 0.05) 50%,
+    rgba(37, 99, 235, 0.08) 60%,
+    transparent 80%
+  );
 }
 
 .glass-card:hover {
@@ -248,6 +283,17 @@ img, svg {
   border-color: rgba(37, 99, 235, 0.65) !important;
   transform: scale(1.03) translateY(-8px) !important;
   box-shadow: 0 22px 38px -4px rgba(15, 23, 42, 0.16), 0 0 28px rgba(37, 99, 235, 0.25) !important;
+}
+
+/* Light theme stat & feature hover */
+[data-theme="light"] .stat-item:hover {
+  border-color: rgba(37, 99, 235, 0.65) !important;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14), 0 0 24px rgba(37, 99, 235, 0.22) !important;
+}
+
+[data-theme="light"] .feature-item:hover {
+  border-color: rgba(37, 99, 235, 0.65) !important;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.14), 0 0 24px rgba(37, 99, 235, 0.22) !important;
 }
 
 /* Ambient Canvas Particles */
@@ -1318,6 +1364,21 @@ img, svg {
   color: #ffffff;
 }
 
+[data-theme="light"] .markets-table tbody tr:hover {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0.08) 50%, rgba(37, 99, 235, 0.03) 100%) !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.18);
+}
+
+[data-theme="light"] .markets-table tbody tr:hover td {
+  color: #0f172a;
+  border-color: rgba(37, 99, 235, 0.3);
+}
+
+[data-theme="light"] .markets-table tbody tr:hover .pair-cell b {
+  color: #2563eb;
+  text-shadow: none;
+}
+
 .pair-cell {
   display: flex;
   align-items: center;
@@ -1398,6 +1459,12 @@ img, svg {
   transform: scale(1.03) translateX(6px);
   color: #00d2ff;
   box-shadow: 0 4px 15px rgba(49, 109, 239, 0.25);
+}
+
+[data-theme="light"] .news-list li:hover {
+  background: rgba(37, 99, 235, 0.09) !important;
+  color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14);
 }
 
 .news-list time {
@@ -1742,12 +1809,12 @@ img, svg {
 
 /* --- 12. CTA Section & Proportional Grounded Globe --- */
 .cta-card {
-  padding: 30px 0 0 44px;
+  padding: 28px 0 0 40px;
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1fr 0.75fr;
   align-items: stretch;
   position: relative;
-  min-height: 310px;
+  min-height: 240px;
   overflow: hidden;
 }
 
@@ -1755,23 +1822,23 @@ img, svg {
   z-index: 10;
   align-self: flex-start;
   padding-top: 4px;
-  padding-bottom: 30px;
+  padding-bottom: 24px;
   padding-right: 20px;
 }
 
 .cta-text h2 {
-  font-size: 36px;
+  font-size: 30px;
   font-weight: 800;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   line-height: 1.15;
   color: var(--text-main);
 }
 
 .cta-text p {
   color: var(--text-subtle);
-  font-size: 15px;
-  margin-bottom: 24px;
-  max-width: 480px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  max-width: 400px;
   line-height: 1.6;
 }
 
@@ -1840,19 +1907,19 @@ img, svg {
 }
 
 .globe-ring-1 {
-  width: 310px;
-  height: 310px;
-  bottom: -20px;
-  right: -10px;
+  width: 240px;
+  height: 240px;
+  bottom: -15px;
+  right: -5px;
   transform: rotateX(70deg) rotateY(-15deg);
   animation: orbit-ring-spin-1 22s linear infinite;
 }
 
 .globe-ring-2 {
-  width: 250px;
-  height: 250px;
+  width: 185px;
+  height: 185px;
   bottom: 0px;
-  right: 15px;
+  right: 10px;
   transform: rotateX(65deg) rotateY(25deg);
   border-color: rgba(0, 210, 255, 0.3);
   animation: orbit-ring-spin-2 16s linear infinite reverse;
@@ -1900,7 +1967,7 @@ img, svg {
   margin-left: auto;
   margin-right: 0;
   margin-bottom: 0;
-  max-height: 290px;
+  max-height: 230px;
   width: auto;
   max-width: 100%;
   object-fit: contain;
@@ -2081,6 +2148,125 @@ img, svg {
 
 .socials a:hover img {
   filter: brightness(1) invert(1);
+}
+
+/* --- 13b. CTA Cosmic Background — Wide Dynamic Orbital Rings & Radar Sweep --- */
+.cta-cosmic-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Radar sweep — conic gradient rotating around the globe area */
+.cosmic-radar-sweep {
+  position: absolute;
+  right: -60px;
+  bottom: -60px;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(0, 210, 255, 0.0) 0deg,
+    rgba(0, 210, 255, 0.18) 20deg,
+    rgba(49, 109, 239, 0.12) 35deg,
+    transparent 55deg,
+    transparent 360deg
+  );
+  animation: radar-sweep-rotate 6s linear infinite;
+}
+
+@keyframes radar-sweep-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+[data-theme="light"] .cosmic-radar-sweep {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(37, 99, 235, 0.0) 0deg,
+    rgba(37, 99, 235, 0.10) 20deg,
+    rgba(37, 99, 235, 0.06) 35deg,
+    transparent 55deg,
+    transparent 360deg
+  );
+}
+
+/* Wide orbit tracks spanning the full block */
+.block-orbit-track {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 210, 255, 0.22);
+  pointer-events: none;
+}
+
+.orbit-track-1 {
+  width: 680px;
+  height: 300px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(12deg);
+  animation: block-orbit-spin-1 28s linear infinite;
+}
+
+.orbit-track-2 {
+  width: 540px;
+  height: 240px;
+  top: 50%;
+  left: 50%;
+  border-color: rgba(96, 165, 250, 0.18);
+  transform: translate(-50%, -50%) rotateX(72deg) rotateZ(-22deg);
+  animation: block-orbit-spin-2 20s linear infinite reverse;
+}
+
+@keyframes block-orbit-spin-1 {
+  from { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(12deg); }
+  to   { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(372deg); }
+}
+
+@keyframes block-orbit-spin-2 {
+  from { transform: translate(-50%, -50%) rotateX(72deg) rotateZ(-22deg); }
+  to   { transform: translate(-50%, -50%) rotateX(72deg) rotateZ(338deg); }
+}
+
+[data-theme="light"] .block-orbit-track {
+  border-color: rgba(37, 99, 235, 0.14);
+}
+
+/* Orbiting satellite dots on the wide tracks */
+.orbit-satellite {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00d2ff;
+  box-shadow: 0 0 10px #00d2ff, 0 0 22px rgba(0, 210, 255, 0.9);
+}
+
+.sat-1 {
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.sat-2 {
+  bottom: -4px;
+  left: 25%;
+  background: #93c5fd;
+  box-shadow: 0 0 10px #93c5fd, 0 0 22px rgba(147, 197, 253, 0.8);
+}
+
+.sat-3 {
+  top: 50%;
+  right: -4px;
+  transform: translateY(-50%);
+  background: #60a5fa;
+  box-shadow: 0 0 10px #60a5fa, 0 0 22px rgba(96, 165, 250, 0.9);
 }
 
 /* --- 14. Dynamic Zoom-In Scroll Reveal Animation ("Приближается") --- */
