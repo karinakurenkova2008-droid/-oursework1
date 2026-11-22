@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeroCoin — Торгуйте з упевненістю на новій хвилі</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('zerocoin-theme');
+        if (savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+  <canvas id="ambient-particles" class="ambient-canvas"></canvas>
+
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+  <div class="bg-glow bg-glow-4"></div>
+  <div class="bg-glow bg-glow-5"></div>
+  <div class="bg-glow bg-glow-6"></div>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a class="logo" href="#">
+        <img src="images/loggo.png" alt="ZeroCoin" class="logo-img">
+        <span>ZeroCoin</span>
+      </a>
+
+      <nav class="nav">
+        <a href="#markets">Ринки <span>▾</span></a>
+        <a href="#about">Про нас <span>▾</span></a>
+        <a href="#how-to-buy">Як купити <span>▾</span></a>
+        <a href="#trade">Торгівля <span>▾</span></a>
+        <a href="#earn">Заробляти <span>▾</span></a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Змінити тему" title="Змінити тему">
+          <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="#" class="login">Увійти</a>
+        <a href="#" class="btn btn-blue btn-header-register">Зареєструватися</a>
+        <div class="lang">
+          <img src="images/zondiconws_network.png" alt="Lang" class="lang-icon">
+          <span>UA</span>
+        </div>
+
+        <button class="burger-btn" id="burger-btn" type="button" aria-label="Меню навігації" aria-expanded="false">
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+          <span class="burger-line"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+      <nav class="mobile-nav">
+        <a href="#markets" class="mobile-nav-link">Ринки</a>
+        <a href="#about" class="mobile-nav-link">Про нас</a>
+        <a href="#how-to-buy" class="mobile-nav-link">Як купити</a>
+        <a href="#trade" class="mobile-nav-link">Торгівля</a>
+        <a href="#earn" class="mobile-nav-link">Заробляти</a>
+      </nav>
+
+      <div class="mobile-theme-row">
+        <span class="mobile-theme-label">Тема сайту:</span>
+        <button id="mobile-theme-toggle" class="mobile-theme-btn" type="button" aria-label="Змінити тему">
+          <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-text">Світла тема</span>
+        </button>
+      </div>
+
+      <div class="mobile-actions">
+        <a href="#" class="btn btn-outline-mobile">Увійти</a>
+        <a href="#" class="btn btn-blue btn-full">Зареєструватися</a>
+      </div>
+
+      <div class="mobile-footer">
+        <div class="lang">
+          <img src="images/zondiconws_network.png" alt="Lang" class="lang-icon">
+          <span>UA (Українська)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="trade" class="hero section">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <div class="hero-badge">
+            <span class="pulse-dot"></span>
+            <span>Безпечна криптоплатформа з 2018 року</span>
+          </div>
+          <h1>Торгуйте<br>з упевненістю<br>на <span class="highlight">новій хвилі</span></h1>
+          <p>
+            Безпечне середовище для торгівлі криптовалютою з 2018 року. Низькі комісії, висока ліквідність та інструменти професійного рівня.
+          </p>
+
+          <form class="hero-form" onsubmit="event.preventDefault();">
+            <input type="email" placeholder="Ел. пошта" required>
+            <button type="submit" class="btn btn-blue">Почати торгувати</button>
+          </form>
+
+          <div class="store-buttons">
+            <a href="#" class="store-btn store-btn-apple" title="Завантажити для iOS" aria-label="Завантажити для iOS"><img src="images/iphone.png" alt="iOS"></a>
+            <a href="#" class="store-btn store-btn-play" title="Завантажити для Android" aria-label="Завантажити для Android"><img src="images/thesvg-color_google-play.png" alt="Google Play"></a>
+            <a href="#" class="store-btn store-btn-qr" title="Сканувати QR-код" aria-label="Сканувати QR-код"><img src="images/swd_5293 1.png" alt="QR"></a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="laptop-glow-ambient"></div>
+          <img src="images/main_image.png" alt="" class="glow-bg">
+          <img src="images/Laptop.png" alt="ZeroCoin Platform" class="laptop-img">
+        </div>
+      </div>
+
+      <div class="container stats-grid">
+        <div class="glass-card stat-item">
+          <div class="icon-box"><img src="images/mdi_people.png" alt=""></div>
+          <div class="stat-content">
+            <h3 data-count="10" data-suffix="M+">10M+</h3>
+            <p>Користувачів по всьому світу</p>
+          </div>
+        </div>
+
+        <div class="glass-card stat-item">
+          <div class="icon-box"><img src="images/imaggelo.png" alt=""></div>
+          <div class="stat-content">
+            <h3 data-count="350" data-suffix="+">350+</h3>
+            <p>Торгових пар на ринку</p>
+          </div>
+        </div>
+
+        <div class="glass-card stat-item">
+          <div class="icon-box"><img src="images/vewerified_user.png" alt=""></div>
+          <div class="stat-content">
+            <h3 data-count="2.1" data-prefix="$" data-suffix="B+" data-decimals="1">$2.1B+</h3>
+            <p>Середньодобовий обсяг торгів</p>
+          </div>
+        </div>
+
+        <div class="glass-card stat-item">
+          <div class="icon-box"><img src="images/formkwetit_time.png" alt=""></div>
+          <div class="stat-content">
+            <h3 data-text="24/7">24/7</h3>
+            <p>Підтримка користувачів</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="about section">
+      <div class="container">
+        <div class="glass-card about-card">
+          <div class="about-info">
+            <span class="sub-title">ПРО НАС</span>
+            <h2>Платформа для купівлі та продажу криптовалюти</h2>
+            <p>
+              Ми створили зручну, швидку та безпечну платформу для торгівлі цифровими активами. Наша місія — зробити криптовалюту доступною для кожного.
+            </p>
+
+            <ul class="about-list">
+              <li><span class="about-list-icon"><img src="images/mdi_calendar-outline.png" alt=""></span><span>Засновані у 2018 році</span></li>
+              <li><span class="about-list-icon"><img src="images/charm_tick.png" alt=""></span><span>30–50 років нашої цільової аудиторії</span></li>
+              <li><span class="about-list-icon"><img src="images/verified_user2.png" alt=""></span><span>Мільйони довіряють нам щодня</span></li>
+              <li><span class="about-list-icon"><img src="images/streamline-plump_user-protection-check.png" alt=""></span><span>Професійна підтримка та захист коштів</span></li>
+            </ul>
+          </div>
+
+          <div class="about-art">
+            <div class="phone-wrapper">
+              <img src="images/efa 2.png" alt="" class="phone-glow">
+              <img src="images/Phone.png" alt="Phone" class="phone-img">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container mini-features">
+        <div class="glass-card feature-item">
+          <div class="icon-box"><img src="images/verified_user3.png" alt=""></div>
+          <div class="feature-content">
+            <h4>Безпека</h4>
+            <p>Передові технології шифрування та багаторівнева система захисту ваших коштів і даних.</p>
+          </div>
+        </div>
+
+        <div class="glass-card feature-item">
+          <div class="icon-box"><img src="images/bolt.png" alt=""></div>
+          <div class="feature-content">
+            <h4>Швидкість</h4>
+            <p>Миттєве виконання ордерів та висока продуктивність торгової системи.</p>
+          </div>
+        </div>
+
+        <div class="glass-card feature-item">
+          <div class="icon-box"><img src="images/headset_mic.png" alt=""></div>
+          <div class="feature-content">
+            <h4>Підтримка</h4>
+            <p>Професійна підтримка 24/7, готова допомогти вам у будь-який час.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="markets" class="markets-section section">
+      <div class="container markets-grid">
+        <div class="glass-card markets-box">
+          <div class="card-header">
+            <h3>Популярні ринки</h3>
+            <a href="#" class="link-blue">Переглянути всі →</a>
+          </div>
+
+          <div class="table-container">
+            <table class="markets-table">
+              <thead>
+                <tr>
+                  <th>Пара</th>
+                  <th>Ціна</th>
+                  <th>Зміна (24г)</th>
+                  <th class="text-right">Графік</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-symbol="btc">
+                  <td class="pair-cell"><img src="images/1 1.png" alt="BTC"> <b>BTC / USDT</b></td>
+                  <td class="price-cell">63,362.92</td>
+                  <td class="change-cell blue-accent">-0.85%</td>
+                  <td class="text-right"><img src="images/1.png" alt="" class="chart-img"></td>
+                </tr>
+                <tr data-symbol="eth">
+                  <td class="pair-cell"><img src="images/2 3.png" alt="ETH"> <b>ETH / USDT</b></td>
+                  <td class="price-cell">1,865.00</td>
+                  <td class="change-cell blue-accent">-0.44%</td>
+                  <td class="text-right"><img src="images/2.png" alt="" class="chart-img"></td>
+                </tr>
+                <tr data-symbol="bnb">
+                  <td class="pair-cell"><img src="images/3 4.png" alt="BNB"> <b>BNB / USDT</b></td>
+                  <td class="price-cell">609.89</td>
+                  <td class="change-cell blue-accent">+1.58%</td>
+                  <td class="text-right"><img src="images/3.png" alt="" class="chart-img"></td>
+                </tr>
+                <tr data-symbol="sol">
+                  <td class="pair-cell"><img src="images/4 2.png" alt="SOL"> <b>SOL / USDT</b></td>
+                  <td class="price-cell">131.33</td>
+                  <td class="change-cell blue-accent">-1.35%</td>
+                  <td class="text-right"><img src="images/4.png" alt="" class="chart-img"></td>
+                </tr>
+                <tr data-symbol="xrp">
+                  <td class="pair-cell"><img src="images/5 5.png" alt="XRP"> <b>XRP / USDT</b></td>
+                  <td class="price-cell">0.52</td>
+                  <td class="change-cell blue-accent">-0.90%</td>
+                  <td class="text-right"><img src="images/5.png" alt="" class="chart-img"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <a href="#" class="link-blue bottom-link">Переглянути всі ринки →</a>
+        </div>
+
+        <div class="side-column">
+          <div class="glass-card news-box">
+            <div class="card-header">
+              <h3>Новини</h3>
+              <a href="#" class="link-blue">Переглянути всі →</a>
+            </div>
+            <ul class="news-list">
+              <li><span>Binance запускає нові торгові пари</span> <time>12 трав 2025</time></li>
+              <li><span>Оновлення системи безпеки</span> <time>10 трав 2025</time></li>
+              <li><span>Нові можливості для ф'ючерсної торгівлі</span> <time>8 трав 2025</time></li>
+              <li><span>Підтримка мережі Ethereum (Pectra) завершена</span> <time>6 трав 2025</time></li>
+            </ul>
+          </div>
+
+          <div class="glass-card security-box">
+            <div class="security-text">
+              <h3>Безпека —<br>наш пріоритет</h3>
+              <p>Багаторівневий захист ваших коштів і персональних даних.</p>
+              <a href="#" class="btn btn-blue btn-sm">Дізнатися більше</a>
+            </div>
+            <div class="lock-wrapper">
+              <div class="lock-aura"></div>
+              <div class="lock-scanner-beam"></div>
+              <div class="lock-pulse-ring"></div>
+              <img src="images/Lock.png" alt="Захист та безпека" class="lock-img">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-to-buy" class="steps-section section">
+      <div class="container">
+        <div class="glass-card steps-card">
+          <div class="steps-header">
+            <span class="sub-title">ШВИДКИЙ СТАРТ</span>
+            <h2>Як купити криптовалюту</h2>
+            <p class="subtitle">Почніть свій шлях у світі цифрових активів за чотири прості кроки.</p>
+          </div>
+
+          <div class="steps-timeline">
+            <div class="timeline-bar">
+              <div class="timeline-glow-beam"></div>
+            </div>
+
+            <div class="steps-flow">
+              <div class="flow-step" data-step="1">
+                <div class="step-visual">
+                  <div class="step-num">01</div>
+                  <div class="step-halo"></div>
+                  <div class="step-icon-wrap">
+                    <img src="images/1reicon_profile-tick.png" alt="Створіть акаунт">
+                  </div>
+                </div>
+                <div class="step-info">
+                  <h4>Створіть акаунт</h4>
+                  <p>Швидка реєстрація та проста верифікація за лічені хвилини</p>
+                </div>
+              </div>
+
+              <div class="flow-step" data-step="2">
+                <div class="step-visual">
+                  <div class="step-num">02</div>
+                  <div class="step-halo"></div>
+                  <div class="step-icon-wrap">
+                    <img src="images/2Vector.png" alt="Поповніть баланс">
+                  </div>
+                </div>
+                <div class="step-info">
+                  <h4>Поповніть баланс</h4>
+                  <p>Внесіть кошти карткою або криптовалютою без прихованих комісій</p>
+                </div>
+              </div>
+
+              <div class="flow-step" data-step="3">
+                <div class="step-visual">
+                  <div class="step-num">03</div>
+                  <div class="step-halo"></div>
+                  <div class="step-icon-wrap">
+                    <img src="images/3Vector.png" alt="Купуйте криптовалюту">
+                  </div>
+                </div>
+                <div class="step-info">
+                  <h4>Купуйте криптовалюту</h4>
+                  <p>Оберіть бажаний актив та здійсніть миттєву покупку за найкращим курсом</p>
+                </div>
+              </div>
+
+              <div class="flow-step" data-step="4">
+                <div class="step-visual">
+                  <div class="step-num">04</div>
+                  <div class="step-halo"></div>
+                  <div class="step-icon-wrap">
+                    <img src="images/4qlementine-icons_money-16.png" alt="Керуйте активами">
+                  </div>
+                </div>
+                <div class="step-info">
+                  <h4>Керуйте активами</h4>
+                  <p>Зберігайте у захищеному гаманці, торгуйте та примножуйте свій капітал</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="earn" class="cta-section section">
+      <div class="container">
+        <div class="glass-card cta-card">
+          <!-- Wide Dynamic Cosmic Orbits & Radar Sweep revolving across the whole block -->
+          <div class="cta-cosmic-bg">
+            <div class="cosmic-radar-sweep"></div>
+            <div class="block-orbit-track orbit-track-1">
+              <span class="orbit-satellite sat-1"></span>
+              <span class="orbit-satellite sat-2"></span>
+            </div>
+            <div class="block-orbit-track orbit-track-2">
+              <span class="orbit-satellite sat-3"></span>
+            </div>
+          </div>
+
+          <div class="cta-text">
+            <span class="sub-title">ГЛОБАЛЬНИЙ РИНОК</span>
+            <h2>Готові почати торгувати?</h2>
+            <p>Приєднуйтесь до мільйонів користувачів і відкрийте світ криптовалют вже сьогодні.</p>
+            <a href="#" class="btn btn-blue btn-cta-glow">Зареєструватися зараз</a>
+          </div>
+
+          <div class="cta-art">
+            <div class="globe-system">
+              <img src="images/eff9.png" alt="" class="globe-glow">
+              <div class="globe-ring globe-ring-1">
+                <span class="orbit-dot orbit-dot-1"></span>
+              </div>
+              <div class="globe-ring globe-ring-2">
+                <span class="orbit-dot orbit-dot-2"></span>
+              </div>
+              <img src="images/Globys.png" alt="Глобальний ринок ZeroCoin" class="globe-img">
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card cta-benefits">
+          <div class="benefit-item">
+            <div class="benefit-icon-box">
+              <img src="images/9majesticons_comet-line.png" alt="">
+            </div>
+            <div class="benefit-content">
+              <h5>Низькі комісії</h5>
+              <p>Від 0.1% за угоду</p>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <div class="benefit-icon-box">
+              <img src="images/11bi_check-circle.png" alt="">
+            </div>
+            <div class="benefit-content">
+              <h5>Висока ліквідність</h5>
+              <p>Глибокі стакани ордерів</p>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <div class="benefit-icon-box">
+              <img src="images/44verified_user.png" alt="">
+            </div>
+            <div class="benefit-content">
+              <h5>Захист коштів</h5>
+              <p>SAFU-фонд та резерви</p>
+            </div>
+          </div>
+
+          <div class="benefit-item">
+            <div class="benefit-icon-box">
+              <img src="images/77qlementine-icons_meter-high-16.png" alt="">
+            </div>
+            <div class="benefit-content">
+              <h5>Швидкий ввід і вивід</h5>
+              <p>Підтримка 100+ мереж</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="#">
+          <img src="images/loggo.png" alt="ZeroCoin" class="logo-img">
+          <span>ZeroCoin</span>
+        </a>
+        <p class="copyright">© 2018–2025 Всі права захищені</p>
+      </div>
+
+      <div class="footer-col">
+        <h5>Продукти</h5>
+        <a href="#">Спот</a>
+        <a href="#">Купити криптовалюту</a>
+        <a href="#">Торгівля</a>
+        <a href="#">Ф'ючерси</a>
+        <a href="#">Launchpad</a>
+      </div>
+
+      <div class="footer-col">
+        <h5>Сервіси</h5>
+        <a href="#">Заробляти</a>
+        <a href="#">Карта</a>
+        <a href="#">P2P-торгівля</a>
+        <a href="#">Подарункові картки</a>
+        <a href="#">API</a>
+      </div>
+
+      <div class="footer-col">
+        <h5>Компанія</h5>
+        <a href="#">Про нас</a>
+        <a href="#">Кар'єра</a>
+        <a href="#">Прес-центр</a>
+        <a href="#">Правова інформація</a>
+        <a href="#">Спільнота</a>
+      </div>
+
+      <div class="footer-col">
+        <h5>Підтримка</h5>
+        <a href="#">Центр підтримки</a>
+        <a href="#">Зв'язатися з нами</a>
+        <a href="#">Статус системи</a>
+        <a href="#">FAQ</a>
+      </div>
+
+      <div class="footer-col">
+        <h5>Ми в соцмережах</h5>
+        <div class="socials">
+          <a href="#"><img src="images/Youtube.png" alt="YouTube"></a>
+          <a href="#"><img src="images/basil_telegram-solid.png" alt="Telegram"></a>
+          <a href="#"><img src="images/mingcute_instagram-line.png" alt="Instagram"></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="theme.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
