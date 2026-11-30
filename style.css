@@ -2600,7 +2600,18 @@ img, svg {
   }
 
   .container {
-    padding: 0 16px;
+    padding: 0 20px;
+  }
+
+  /* Disable scale hover on mobile — prevents overflow */
+  .glass-card:hover {
+    transform: translateY(-4px) !important;
+  }
+  .stat-item:hover {
+    transform: translateY(-4px) !important;
+  }
+  .feature-item:hover {
+    transform: translateY(-4px) !important;
   }
 
   /* Header */
@@ -2677,7 +2688,7 @@ img, svg {
 
   /* About - Phone flush at bottom and right */
   .about-card {
-    padding: 28px 0 0 20px;
+    padding: 28px 20px 0 24px;
     border-radius: 20px;
     gap: 20px;
     align-items: flex-end;
@@ -2686,7 +2697,7 @@ img, svg {
 
   .about-info {
     padding-bottom: 20px;
-    padding-right: 20px;
+    padding-right: 0;
   }
 
   .about-info h2 {
@@ -2858,7 +2869,7 @@ img, svg {
 
   /* CTA & Globe - Proportional & Grounded on Mobile */
   .cta-card {
-    padding: 24px 0 0 20px;
+    padding: 24px 20px 0 24px;
     border-radius: 20px;
     text-align: left;
     gap: 16px;
@@ -2871,7 +2882,7 @@ img, svg {
     align-self: flex-start;
     padding-top: 0;
     padding-bottom: 12px;
-    padding-right: 20px;
+    padding-right: 0;
   }
 
   .cta-text h2 {
@@ -3036,14 +3047,14 @@ img, svg {
 
   /* About - Phone flush at bottom and right */
   .about-card {
-    padding: 24px 0 0 16px;
+    padding: 24px 18px 0 18px;
     align-items: flex-end;
     overflow: hidden;
   }
 
   .about-info {
     padding-bottom: 16px;
-    padding-right: 16px;
+    padding-right: 0;
   }
 
   .about-info h2 {
@@ -3131,13 +3142,13 @@ img, svg {
 
   /* Globe System on Small Mobile */
   .cta-card {
-    padding: 24px 0 0 16px;
+    padding: 24px 18px 0 18px;
     align-items: flex-end;
   }
 
   .cta-text {
     padding-bottom: 14px;
-    padding-right: 16px;
+    padding-right: 0;
   }
 
   .cta-art {
