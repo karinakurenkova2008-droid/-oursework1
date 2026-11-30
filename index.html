@@ -9,7 +9,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <!-- AOS — Animate On Scroll (PR4) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+
   <link rel="stylesheet" href="style.css">
+  <!-- PR4 — Lottie icon containers & AOS overrides -->
+  <link rel="stylesheet" href="static/css/pr4-plugins.css">
+
   <script>
     (function () {
       try {
@@ -129,9 +135,10 @@
   </header>
 
   <main>
+    <!-- ============ HERO ============ -->
     <section id="trade" class="hero section">
       <div class="container hero-grid">
-        <div class="hero-text">
+        <div class="hero-text" data-aos="fade-right" data-aos-duration="800">
           <div class="hero-badge">
             <span class="pulse-dot"></span>
             <span>Безпечна криптоплатформа з 2018 року</span>
@@ -149,11 +156,11 @@
           <div class="store-buttons">
             <a href="#" class="store-btn store-btn-apple" title="Завантажити для iOS" aria-label="Завантажити для iOS"><img src="images/iphone.png" alt="iOS"></a>
             <a href="#" class="store-btn store-btn-play" title="Завантажити для Android" aria-label="Завантажити для Android"><img src="images/thesvg-color_google-play.png" alt="Google Play"></a>
-            <a href="#" class="store-btn store-btn-qr" title="Сканувати QR-код" aria-label="Сканувати QR-код"><img src="images/swd_5293 1.png" alt="QR"></a>
+            <a href="#" class="store-btn store-btn-qr" title="Сканувати QR-код" aria-label="Сканувати QR-код"><img src="images/swd_5293%201.png" alt="QR"></a>
           </div>
         </div>
 
-        <div class="hero-visual">
+        <div class="hero-visual" data-aos="fade-left" data-aos-duration="1000" data-aos-delay="150">
           <div class="laptop-glow-ambient"></div>
           <img src="images/main_image.png" alt="" class="glow-bg">
           <img src="images/Laptop.png" alt="ZeroCoin Platform" class="laptop-img">
@@ -161,7 +168,7 @@
       </div>
 
       <div class="container stats-grid">
-        <div class="glass-card stat-item">
+        <div class="glass-card stat-item" data-aos="fade-up" data-aos-delay="0">
           <div class="icon-box"><img src="images/mdi_people.png" alt=""></div>
           <div class="stat-content">
             <h3 data-count="10" data-suffix="M+">10M+</h3>
@@ -169,7 +176,7 @@
           </div>
         </div>
 
-        <div class="glass-card stat-item">
+        <div class="glass-card stat-item" data-aos="fade-up" data-aos-delay="100">
           <div class="icon-box"><img src="images/imaggelo.png" alt=""></div>
           <div class="stat-content">
             <h3 data-count="350" data-suffix="+">350+</h3>
@@ -177,7 +184,7 @@
           </div>
         </div>
 
-        <div class="glass-card stat-item">
+        <div class="glass-card stat-item" data-aos="fade-up" data-aos-delay="200">
           <div class="icon-box"><img src="images/vewerified_user.png" alt=""></div>
           <div class="stat-content">
             <h3 data-count="2.1" data-prefix="$" data-suffix="B+" data-decimals="1">$2.1B+</h3>
@@ -185,7 +192,7 @@
           </div>
         </div>
 
-        <div class="glass-card stat-item">
+        <div class="glass-card stat-item" data-aos="fade-up" data-aos-delay="300">
           <div class="icon-box"><img src="images/formkwetit_time.png" alt=""></div>
           <div class="stat-content">
             <h3 data-text="24/7">24/7</h3>
@@ -195,10 +202,13 @@
       </div>
     </section>
 
+    <!-- ============ ABOUT ============ -->
     <section id="about" class="about section">
       <div class="container">
-        <div class="glass-card about-card">
+        <div class="glass-card about-card" data-aos="fade-up" data-aos-duration="800">
           <div class="about-info">
+            <!-- Lottie icon: leaf-pulse (PR4) -->
+            <div class="lottie-icon" id="lottie-leaf" data-aos="zoom-in" data-aos-delay="200"></div>
             <span class="sub-title">ПРО НАС</span>
             <h2>Платформа для купівлі та продажу криптовалюти</h2>
             <p>
@@ -215,7 +225,7 @@
 
           <div class="about-art">
             <div class="phone-wrapper">
-              <img src="images/efa 2.png" alt="" class="phone-glow">
+              <img src="images/efa%202.png" alt="" class="phone-glow">
               <img src="images/Phone.png" alt="Phone" class="phone-img">
             </div>
           </div>
@@ -223,7 +233,7 @@
       </div>
 
       <div class="container mini-features">
-        <div class="glass-card feature-item">
+        <div class="glass-card feature-item" data-aos="fade-up" data-aos-delay="0">
           <div class="icon-box"><img src="images/verified_user3.png" alt=""></div>
           <div class="feature-content">
             <h4>Безпека</h4>
@@ -231,7 +241,7 @@
           </div>
         </div>
 
-        <div class="glass-card feature-item">
+        <div class="glass-card feature-item" data-aos="fade-up" data-aos-delay="120">
           <div class="icon-box"><img src="images/bolt.png" alt=""></div>
           <div class="feature-content">
             <h4>Швидкість</h4>
@@ -239,7 +249,7 @@
           </div>
         </div>
 
-        <div class="glass-card feature-item">
+        <div class="glass-card feature-item" data-aos="fade-up" data-aos-delay="240">
           <div class="icon-box"><img src="images/headset_mic.png" alt=""></div>
           <div class="feature-content">
             <h4>Підтримка</h4>
@@ -249,9 +259,10 @@
       </div>
     </section>
 
+    <!-- ============ MARKETS ============ -->
     <section id="markets" class="markets-section section">
       <div class="container markets-grid">
-        <div class="glass-card markets-box">
+        <div class="glass-card markets-box" data-aos="fade-right" data-aos-duration="800">
           <div class="card-header">
             <h3>Популярні ринки</h3>
             <a href="#" class="link-blue">Переглянути всі →</a>
@@ -269,31 +280,31 @@
               </thead>
               <tbody>
                 <tr data-symbol="btc">
-                  <td class="pair-cell"><img src="images/1 1.png" alt="BTC"> <b>BTC / USDT</b></td>
+                  <td class="pair-cell"><img src="images/1%201.png" alt="BTC"> <b>BTC / USDT</b></td>
                   <td class="price-cell">63,362.92</td>
                   <td class="change-cell blue-accent">-0.85%</td>
                   <td class="text-right"><img src="images/1.png" alt="" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="eth">
-                  <td class="pair-cell"><img src="images/2 3.png" alt="ETH"> <b>ETH / USDT</b></td>
+                  <td class="pair-cell"><img src="images/2%203.png" alt="ETH"> <b>ETH / USDT</b></td>
                   <td class="price-cell">1,865.00</td>
                   <td class="change-cell blue-accent">-0.44%</td>
                   <td class="text-right"><img src="images/2.png" alt="" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="bnb">
-                  <td class="pair-cell"><img src="images/3 4.png" alt="BNB"> <b>BNB / USDT</b></td>
+                  <td class="pair-cell"><img src="images/3%204.png" alt="BNB"> <b>BNB / USDT</b></td>
                   <td class="price-cell">609.89</td>
                   <td class="change-cell blue-accent">+1.58%</td>
                   <td class="text-right"><img src="images/3.png" alt="" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="sol">
-                  <td class="pair-cell"><img src="images/4 2.png" alt="SOL"> <b>SOL / USDT</b></td>
+                  <td class="pair-cell"><img src="images/4%202.png" alt="SOL"> <b>SOL / USDT</b></td>
                   <td class="price-cell">131.33</td>
                   <td class="change-cell blue-accent">-1.35%</td>
                   <td class="text-right"><img src="images/4.png" alt="" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="xrp">
-                  <td class="pair-cell"><img src="images/5 5.png" alt="XRP"> <b>XRP / USDT</b></td>
+                  <td class="pair-cell"><img src="images/5%205.png" alt="XRP"> <b>XRP / USDT</b></td>
                   <td class="price-cell">0.52</td>
                   <td class="change-cell blue-accent">-0.90%</td>
                   <td class="text-right"><img src="images/5.png" alt="" class="chart-img"></td>
@@ -306,7 +317,7 @@
         </div>
 
         <div class="side-column">
-          <div class="glass-card news-box">
+          <div class="glass-card news-box" data-aos="fade-left" data-aos-delay="100">
             <div class="card-header">
               <h3>Новини</h3>
               <a href="#" class="link-blue">Переглянути всі →</a>
@@ -319,7 +330,7 @@
             </ul>
           </div>
 
-          <div class="glass-card security-box">
+          <div class="glass-card security-box" data-aos="fade-left" data-aos-delay="200">
             <div class="security-text">
               <h3>Безпека —<br>наш пріоритет</h3>
               <p>Багаторівневий захист ваших коштів і персональних даних.</p>
@@ -329,6 +340,8 @@
               <div class="lock-aura"></div>
               <div class="lock-scanner-beam"></div>
               <div class="lock-pulse-ring"></div>
+              <!-- Lottie icon: water-ripple (PR4) -->
+              <div class="lottie-icon lottie-icon-lg" id="lottie-water" style="position:absolute;top:6px;right:6px;z-index:10;"></div>
               <img src="images/Lock.png" alt="Захист та безпека" class="lock-img">
             </div>
           </div>
@@ -336,9 +349,10 @@
       </div>
     </section>
 
+    <!-- ============ HOW TO BUY ============ -->
     <section id="how-to-buy" class="steps-section section">
       <div class="container">
-        <div class="glass-card steps-card">
+        <div class="glass-card steps-card" data-aos="fade-up" data-aos-duration="800">
           <div class="steps-header">
             <span class="sub-title">ШВИДКИЙ СТАРТ</span>
             <h2>Як купити криптовалюту</h2>
@@ -351,7 +365,7 @@
             </div>
 
             <div class="steps-flow">
-              <div class="flow-step" data-step="1">
+              <div class="flow-step" data-step="1" data-aos="fade-up" data-aos-delay="0">
                 <div class="step-visual">
                   <div class="step-num">01</div>
                   <div class="step-halo"></div>
@@ -365,7 +379,7 @@
                 </div>
               </div>
 
-              <div class="flow-step" data-step="2">
+              <div class="flow-step" data-step="2" data-aos="fade-up" data-aos-delay="150">
                 <div class="step-visual">
                   <div class="step-num">02</div>
                   <div class="step-halo"></div>
@@ -379,7 +393,7 @@
                 </div>
               </div>
 
-              <div class="flow-step" data-step="3">
+              <div class="flow-step" data-step="3" data-aos="fade-up" data-aos-delay="300">
                 <div class="step-visual">
                   <div class="step-num">03</div>
                   <div class="step-halo"></div>
@@ -393,7 +407,7 @@
                 </div>
               </div>
 
-              <div class="flow-step" data-step="4">
+              <div class="flow-step" data-step="4" data-aos="fade-up" data-aos-delay="450">
                 <div class="step-visual">
                   <div class="step-num">04</div>
                   <div class="step-halo"></div>
@@ -412,10 +426,11 @@
       </div>
     </section>
 
+    <!-- ============ CTA / GLOBAL MARKET ============ -->
     <section id="earn" class="cta-section section">
       <div class="container">
-        <div class="glass-card cta-card">
-          <!-- Wide Dynamic Cosmic Orbits & Radar Sweep revolving across the whole block -->
+        <div class="glass-card cta-card" data-aos="zoom-in" data-aos-duration="900">
+          <!-- Wide Dynamic Cosmic Orbits & Radar Sweep -->
           <div class="cta-cosmic-bg">
             <div class="cosmic-radar-sweep"></div>
             <div class="block-orbit-track orbit-track-1">
@@ -428,6 +443,8 @@
           </div>
 
           <div class="cta-text">
+            <!-- Lottie icon: compass-spin (PR4) -->
+            <div class="lottie-icon" id="lottie-compass" data-aos="zoom-in" data-aos-delay="300"></div>
             <span class="sub-title">ГЛОБАЛЬНИЙ РИНОК</span>
             <h2>Готові почати торгувати?</h2>
             <p>Приєднуйтесь до мільйонів користувачів і відкрийте світ криптовалют вже сьогодні.</p>
@@ -448,8 +465,8 @@
           </div>
         </div>
 
-        <div class="glass-card cta-benefits">
-          <div class="benefit-item">
+        <div class="glass-card cta-benefits" data-aos="fade-up" data-aos-delay="200">
+          <div class="benefit-item" data-aos="fade-up" data-aos-delay="0">
             <div class="benefit-icon-box">
               <img src="images/9majesticons_comet-line.png" alt="">
             </div>
@@ -459,7 +476,7 @@
             </div>
           </div>
 
-          <div class="benefit-item">
+          <div class="benefit-item" data-aos="fade-up" data-aos-delay="100">
             <div class="benefit-icon-box">
               <img src="images/11bi_check-circle.png" alt="">
             </div>
@@ -469,7 +486,7 @@
             </div>
           </div>
 
-          <div class="benefit-item">
+          <div class="benefit-item" data-aos="fade-up" data-aos-delay="200">
             <div class="benefit-icon-box">
               <img src="images/44verified_user.png" alt="">
             </div>
@@ -479,7 +496,7 @@
             </div>
           </div>
 
-          <div class="benefit-item">
+          <div class="benefit-item" data-aos="fade-up" data-aos-delay="300">
             <div class="benefit-icon-box">
               <img src="images/77qlementine-icons_meter-high-16.png" alt="">
             </div>
@@ -495,7 +512,7 @@
 
   <footer class="footer">
     <div class="container footer-grid">
-      <div class="footer-brand">
+      <div class="footer-brand" data-aos="fade-up">
         <a class="logo" href="#">
           <img src="images/loggo.png" alt="ZeroCoin" class="logo-img">
           <span>ZeroCoin</span>
@@ -503,7 +520,7 @@
         <p class="copyright">© 2018–2025 Всі права захищені</p>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="50">
         <h5>Продукти</h5>
         <a href="#">Спот</a>
         <a href="#">Купити криптовалюту</a>
@@ -512,7 +529,7 @@
         <a href="#">Launchpad</a>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="100">
         <h5>Сервіси</h5>
         <a href="#">Заробляти</a>
         <a href="#">Карта</a>
@@ -521,7 +538,7 @@
         <a href="#">API</a>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="150">
         <h5>Компанія</h5>
         <a href="#">Про нас</a>
         <a href="#">Кар'єра</a>
@@ -530,7 +547,7 @@
         <a href="#">Спільнота</a>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="200">
         <h5>Підтримка</h5>
         <a href="#">Центр підтримки</a>
         <a href="#">Зв'язатися з нами</a>
@@ -538,7 +555,7 @@
         <a href="#">FAQ</a>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="250">
         <h5>Ми в соцмережах</h5>
         <div class="socials">
           <a href="#"><img src="images/Youtube.png" alt="YouTube"></a>
@@ -549,7 +566,14 @@
     </div>
   </footer>
 
+  <!-- AOS Library (PR4) -->
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+  <!-- Lottie Web Player (PR4) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+
   <script src="theme.js"></script>
   <script src="script.js"></script>
+  <!-- PR4 — AOS init & Lottie interactive control -->
+  <script src="static/js/pr4-plugins.js"></script>
 </body>
 </html>
