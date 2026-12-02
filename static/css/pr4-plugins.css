@@ -3,59 +3,71 @@
    Підтримка темної/світлої теми та prefers-reduced-motion
    ============================================================ */
 
-/* --- Lottie Icon Containers --- */
-/* Hide empty containers until Lottie renders SVG inside */
+/* --- Inline Row for Section Label + Lottie Icon --- */
+.sub-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sub-title-row .sub-title {
+  margin-bottom: 0;
+}
+
+/* --- Lottie Icon Containers (Clean, borderless — no empty square box) --- */
 .lottie-icon:empty {
   display: none;
 }
 
 .lottie-icon {
-  width: 48px;
-  height: 48px;
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  border-radius: 14px;
-  background: var(--badge-bg, rgba(49, 109, 239, 0.12));
-  border: 1px solid var(--badge-border, rgba(49, 109, 239, 0.3));
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.35s ease,
-              background 0.3s ease,
+              filter 0.35s ease,
               opacity 0.3s ease;
   position: relative;
   z-index: 5;
-  margin-bottom: 10px;
+  filter: drop-shadow(0 0 8px rgba(0, 210, 255, 0.45));
+}
+
+.lottie-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
 }
 
 .lottie-icon:hover {
-  transform: scale(1.18);
-  box-shadow: 0 6px 22px rgba(49, 109, 239, 0.45);
-  background: rgba(49, 109, 239, 0.2);
+  transform: scale(1.22);
+  filter: drop-shadow(0 0 14px rgba(0, 210, 255, 0.85));
 }
 
 .lottie-icon.paused {
-  opacity: 0.55;
-  transform: scale(0.95);
+  opacity: 0.45;
+  transform: scale(0.92);
 }
 
-/* Large variant */
 .lottie-icon-lg {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 34px;
+  height: 34px;
 }
 
 /* --- Light Theme --- */
 [data-theme="light"] .lottie-icon {
-  background: rgba(37, 99, 235, 0.08);
-  border-color: rgba(37, 99, 235, 0.22);
+  filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.28));
 }
 
 [data-theme="light"] .lottie-icon:hover {
-  background: rgba(37, 99, 235, 0.15);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.22);
+  filter: drop-shadow(0 4px 12px rgba(37, 99, 235, 0.48));
 }
 
 /* --- AOS Custom Timing Overrides --- */
@@ -65,7 +77,6 @@
 
 /* --- Accessibility: Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
-  /* Disable AOS transitions */
   [data-aos] {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
@@ -73,7 +84,6 @@
     opacity: 1 !important;
   }
 
-  /* Freeze Lottie containers */
   .lottie-icon,
   .lottie-icon:hover {
     transform: none !important;

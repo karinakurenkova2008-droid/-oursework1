@@ -1,86 +1,365 @@
 document.addEventListener("DOMContentLoaded", function () {
-  // --- 1. Dynamic Zoom-In Scroll Reveal Animations ("Приближается") ---
-  const elementsToReveal = document.querySelectorAll(
-    ".glass-card, .hero-text, .hero-visual, .footer-grid > div, .section h2, .flow-step, .benefit-item, .stat-item, .globe-system, .feature-item, .about-info, .cta-text"
-  );
-
-  elementsToReveal.forEach((el, index) => {
-    el.classList.add("scroll-reveal");
-    // Assign staggered delay attribute for grouped elements
-    const staggerIndex = index % 4;
-    el.style.setProperty("--stagger-delay", `${staggerIndex * 0.08}s`);
-  });
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.08,
-        rootMargin: "0px 0px -30px 0px",
-      }
-    );
-
-    elementsToReveal.forEach((el) => observer.observe(el));
-  } else {
-    // Fallback for older browsers
-    const checkScroll = () => {
-      const triggerBottom = window.innerHeight * 0.94;
-      elementsToReveal.forEach((el) => {
-        const boxTop = el.getBoundingClientRect().top;
-        if (boxTop < triggerBottom) {
-          el.classList.add("visible");
-        }
-      });
-    };
-    window.addEventListener("scroll", checkScroll, { passive: true });
-    window.addEventListener("resize", checkScroll, { passive: true });
-    checkScroll();
-  }
-
-  // --- 2. Mobile Drawer Navigation ---
+  // --- 1. Mobile Drawer Navigation ---
   const burgerBtn = document.getElementById("burger-btn");
   const mobileMenu = document.getElementById("mobile-menu");
   const mobileLinks = document.querySelectorAll(".mobile-nav-link, .mobile-actions a");
 
+  function toggleMobileMenu(forceState) {
+    if (!burgerBtn || !mobileMenu) return;
+    const isActive = forceState !== undefined
+      ? forceState
+      : !burgerBtn.classList.contains("is-active");
+
+    burgerBtn.classList.toggle("is-active", isActive);
+    burgerBtn.setAttribute("aria-expanded", String(isActive));
+    mobileMenu.classList.toggle("is-active", isActive);
+    document.body.classList.toggle("no-scroll", isActive);
+  }
+
   if (burgerBtn && mobileMenu) {
-    function toggleMobileMenu(forceState) {
-      const isActive = forceState !== undefined 
-        ? forceState 
-        : !burgerBtn.classList.contains("is-active");
-
-      burgerBtn.classList.toggle("is-active", isActive);
-      burgerBtn.setAttribute("aria-expanded", String(isActive));
-      mobileMenu.classList.toggle("is-active", isActive);
-      document.body.classList.toggle("no-scroll", isActive);
-    }
-
     burgerBtn.addEventListener("click", () => toggleMobileMenu());
 
     mobileLinks.forEach((link) => {
       link.addEventListener("click", () => toggleMobileMenu(false));
     });
 
-    // Close on Escape key
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && burgerBtn.classList.contains("is-active")) {
         toggleMobileMenu(false);
       }
     });
 
-    // Close on resize above tablet breakpoint
     window.addEventListener("resize", () => {
       if (window.innerWidth > 1024 && burgerBtn.classList.contains("is-active")) {
         toggleMobileMenu(false);
       }
     }, { passive: true });
   }
+
+  // --- 2. Interactive Registration / Login Modal ---
+  const authModal = document.getElementById("auth-modal");
+  const authCloseBtn = document.getElementById("auth-modal-close");
+  const authTabs = document.querySelectorAll("[data-auth-tab]");
+  const authFormView = document.getElementById("auth-form-view");
+  const authLoadingView = document.getElementById("auth-loading-view");
+  const authSuccessView = document.getElementById("auth-success-view");
+  const authForm = document.getElementById("auth-form");
+  const authEmailInput = document.getElementById("auth-email");
+  const authPasswordInput = document.getElementById("auth-password");
+  const authNameField = document.getElementById("auth-name-field");
+  const authNameInput = document.getElementById("auth-name");
+  const authTermsRow = document.getElementById("auth-terms-row");
+  const authTermsCheckbox = document.getElementById("auth-terms");
+  const authTitle = document.getElementById("auth-modal-title");
+  const authSubtitle = document.getElementById("auth-modal-subtitle");
+  const authSubmitBtn = document.getElementById("auth-submit-btn");
+  const authLoadingTitle = document.getElementById("auth-loading-title");
+  const authLoadingStep = document.getElementById("auth-loading-step");
+  const authProgressFill = document.getElementById("auth-progress-fill");
+  const authSuccessTitle = document.getElementById("auth-success-title");
+  const authSuccessText = document.getElementById("auth-success-text");
+  const authDoneBtn = document.getElementById("auth-done-btn");
+  const heroRegisterForm = document.getElementById("hero-register-form");
+  const heroEmailInput = document.getElementById("hero-email-input");
+
+  let currentAuthMode = "register";
+  let authTimers = [];
+
+  function clearAuthTimers() {
+    authTimers.forEach((id) => clearTimeout(id));
+    authTimers = [];
+  }
+
+  function setAuthMode(mode) {
+    currentAuthMode = mode === "login" ? "login" : "register";
+
+    authTabs.forEach((tab) => {
+      const isMatch = tab.getAttribute("data-auth-tab") === currentAuthMode;
+      tab.classList.toggle("is-active", isMatch);
+      tab.setAttribute("aria-selected", String(isMatch));
+    });
+
+    if (currentAuthMode === "register") {
+      if (authTitle) authTitle.textContent = "Створіть акаунт ZeroCoin";
+      if (authSubtitle) authSubtitle.textContent = "Приєднуйтесь до безпечної торгівлі криптовалютою за 30 секунд.";
+      if (authSubmitBtn) authSubmitBtn.textContent = "Зареєструватися";
+      if (authNameField) authNameField.hidden = false;
+      if (authTermsRow) authTermsRow.hidden = false;
+      if (authTermsCheckbox) authTermsCheckbox.required = true;
+      if (authPasswordInput) authPasswordInput.setAttribute("autocomplete", "new-password");
+    } else {
+      if (authTitle) authTitle.textContent = "Вхід у ZeroCoin";
+      if (authSubtitle) authSubtitle.textContent = "Увійдіть у свій кабінет, щоб продовжити торгівлю.";
+      if (authSubmitBtn) authSubmitBtn.textContent = "Увійти";
+      if (authNameField) authNameField.hidden = true;
+      if (authTermsRow) authTermsRow.hidden = true;
+      if (authTermsCheckbox) authTermsCheckbox.required = false;
+      if (authPasswordInput) authPasswordInput.setAttribute("autocomplete", "current-password");
+    }
+  }
+
+  function showAuthView(view) {
+    if (authFormView) authFormView.hidden = view !== "form";
+    if (authLoadingView) authLoadingView.hidden = view !== "loading";
+    if (authSuccessView) authSuccessView.hidden = view !== "success";
+  }
+
+  function openAuthModal(mode, prefillEmail) {
+    if (!authModal) return;
+    clearAuthTimers();
+    setAuthMode(mode);
+    showAuthView("form");
+    if (authProgressFill) authProgressFill.style.width = "0%";
+    if (prefillEmail && authEmailInput) {
+      authEmailInput.value = prefillEmail;
+    }
+    authModal.classList.add("is-open");
+    authModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("no-scroll");
+
+    setTimeout(() => {
+      if (prefillEmail && authPasswordInput) {
+        authPasswordInput.focus();
+      } else if (authEmailInput) {
+        authEmailInput.focus();
+      }
+    }, 150);
+  }
+
+  function closeAuthModal() {
+    if (!authModal) return;
+    clearAuthTimers();
+    authModal.classList.remove("is-open");
+    authModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("no-scroll");
+  }
+
+  if (authModal) {
+    document.querySelectorAll("[data-auth-modal]").forEach((trigger) => {
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        const mode = trigger.getAttribute("data-auth-modal") || "register";
+        toggleMobileMenu(false);
+        openAuthModal(mode);
+      });
+    });
+
+    if (heroRegisterForm) {
+      heroRegisterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const emailVal = heroEmailInput ? heroEmailInput.value.trim() : "";
+        openAuthModal("register", emailVal);
+      });
+    }
+
+    authTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setAuthMode(tab.getAttribute("data-auth-tab"));
+        showAuthView("form");
+      });
+    });
+
+    if (authCloseBtn) {
+      authCloseBtn.addEventListener("click", closeAuthModal);
+    }
+
+    if (authDoneBtn) {
+      authDoneBtn.addEventListener("click", () => {
+        closeAuthModal();
+        const marketsEl = document.getElementById("markets");
+        if (marketsEl) marketsEl.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) closeAuthModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && authModal.classList.contains("is-open")) {
+        closeAuthModal();
+      }
+    });
+
+    if (authForm) {
+      authForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearAuthTimers();
+
+        const email = authEmailInput ? authEmailInput.value.trim() : "";
+        const nickname = authNameInput && authNameInput.value.trim()
+          ? authNameInput.value.trim()
+          : (email.split("@")[0] || "Трейдер");
+
+        const isRegister = currentAuthMode === "register";
+        if (authLoadingTitle) {
+          authLoadingTitle.textContent = isRegister ? "Триває реєстрація..." : "Виконується вхід...";
+        }
+        if (authLoadingStep) {
+          authLoadingStep.textContent = isRegister
+            ? "Перевірка даних та генерація ключів безпеки..."
+            : "Перевірка облікових даних...";
+        }
+        showAuthView("loading");
+
+        authTimers.push(setTimeout(() => {
+          if (authProgressFill) authProgressFill.style.width = "35%";
+        }, 80));
+
+        authTimers.push(setTimeout(() => {
+          if (authProgressFill) authProgressFill.style.width = "72%";
+          if (authLoadingStep) {
+            authLoadingStep.textContent = isRegister
+              ? "Налаштування захищеного гаманця ZeroCoin..."
+              : "Синхронізація балансу та ринків...";
+          }
+        }, 650));
+
+        authTimers.push(setTimeout(() => {
+          if (authProgressFill) authProgressFill.style.width = "100%";
+        }, 1250));
+
+        authTimers.push(setTimeout(() => {
+          if (authSuccessTitle) {
+            authSuccessTitle.textContent = isRegister
+              ? `Вітаємо, ${nickname}!`
+              : `З поверненням, ${nickname}!`;
+          }
+          if (authSuccessText) {
+            authSuccessText.textContent = isRegister
+              ? `Акаунт ${email} успішно зареєстровано та захищено. Можете починати торгівлю!`
+              : `Ви успішно увійшли в акаунт ${email}.`;
+          }
+          showAuthView("success");
+
+          const headerRegBtn = document.querySelector(".btn-header-register");
+          if (headerRegBtn) {
+            headerRegBtn.textContent = `${nickname} ✓`;
+            headerRegBtn.classList.add("btn-header-registered");
+          }
+        }, 1650));
+      });
+    }
+  }
+
+  // --- 2b. Expandable Markets + News & Security Modals ---
+  const marketToggleLinks = document.querySelectorAll("[data-toggle-markets]");
+  const extraMarketRows = document.querySelectorAll(".extra-market-row");
+  let marketsExpanded = false;
+
+  const marketsGrid = document.querySelector(".markets-grid");
+
+  if (marketToggleLinks.length && extraMarketRows.length) {
+    marketToggleLinks.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        marketsExpanded = !marketsExpanded;
+
+        if (marketsGrid) {
+          marketsGrid.classList.toggle("markets-expanded", marketsExpanded);
+        }
+
+        extraMarketRows.forEach((row) => {
+          row.hidden = !marketsExpanded;
+        });
+
+        marketToggleLinks.forEach((btn) => {
+          if (btn.classList.contains("bottom-link")) {
+            btn.textContent = marketsExpanded ? "Приховати додаткові ринки ↑" : "Переглянути всі ринки →";
+          } else {
+            btn.textContent = marketsExpanded ? "Згорнути ↑" : "Переглянути всі →";
+          }
+        });
+      });
+    });
+  }
+
+  function openSimpleModal(modalEl) {
+    if (!modalEl) return;
+    modalEl.classList.add("is-open");
+    modalEl.setAttribute("aria-hidden", "false");
+    document.body.classList.add("no-scroll");
+  }
+
+  function closeSimpleModal(modalEl) {
+    if (!modalEl) return;
+    modalEl.classList.remove("is-open");
+    modalEl.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("no-scroll");
+  }
+
+  const newsModal = document.getElementById("news-modal");
+  const securityModal = document.getElementById("security-modal");
+
+  function openNewsModal(highlightIdx) {
+    if (!newsModal) return;
+    newsModal.querySelectorAll(".info-news-item").forEach((card) => {
+      card.classList.remove("is-highlighted");
+    });
+
+    openSimpleModal(newsModal);
+
+    if (highlightIdx !== undefined && highlightIdx !== null) {
+      const targetCard = newsModal.querySelector(`[data-news-card="${highlightIdx}"]`);
+      if (targetCard) {
+        targetCard.classList.add("is-highlighted");
+        setTimeout(() => {
+          targetCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 100);
+      }
+    }
+  }
+
+  document.querySelectorAll("[data-open-news]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openNewsModal();
+    });
+  });
+
+  document.querySelectorAll(".news-list li[data-news-index]").forEach((item) => {
+    item.addEventListener("click", () => {
+      openNewsModal(item.getAttribute("data-news-index"));
+    });
+  });
+
+  document.querySelectorAll("[data-open-security]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      openSimpleModal(securityModal);
+    });
+  });
+
+  const securityRegisterBtn = document.getElementById("security-register-btn");
+  if (securityRegisterBtn) {
+    securityRegisterBtn.addEventListener("click", () => {
+      closeSimpleModal(securityModal);
+      openAuthModal("register");
+    });
+  }
+
+  document.querySelectorAll("[data-close-modal]").forEach((closeBtn) => {
+    closeBtn.addEventListener("click", () => {
+      const modalId = closeBtn.getAttribute("data-close-modal");
+      closeSimpleModal(document.getElementById(modalId));
+    });
+  });
+
+  [newsModal, securityModal].forEach((modalEl) => {
+    if (!modalEl) return;
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeSimpleModal(modalEl);
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    [newsModal, securityModal].forEach((modalEl) => {
+      if (modalEl && modalEl.classList.contains("is-open")) {
+        closeSimpleModal(modalEl);
+      }
+    });
+  });
 
   // --- 3. Dynamic Animated Number Counters ---
   const statItems = document.querySelectorAll(".stat-item h3[data-count]");
@@ -129,11 +408,7 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("scroll", animateCounters, { passive: true });
   animateCounters();
 
-  // --- 4. Interactive Markets Table (Full-row illumination handled in CSS, no distracting cell flickering) ---
-
-  // --- 5. Clean CSS Hover is used for Cards (No JS tilt to guarantee 60-120fps zero lag) ---
-
-  // --- 6. Ambient Canvas Starfield / Particle Constellations ---
+  // --- 4. Ambient Canvas Starfield / Particle Constellations ---
   const canvas = document.getElementById("ambient-particles");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -158,13 +433,6 @@ document.addEventListener("DOMContentLoaded", function () {
         alpha: Math.random() * 0.5 + 0.2,
       });
     }
-
-    let mouseX = width / 2;
-    let mouseY = height / 2;
-    window.addEventListener("mousemove", (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    }, { passive: true });
 
     function renderParticles() {
       ctx.clearRect(0, 0, width, height);
@@ -209,7 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// --- 7. Scroll Progress Indicator ---
+// --- 5. Scroll Progress Indicator ---
 function updateScrollProgress() {
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
   const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -220,5 +488,3 @@ function updateScrollProgress() {
 
 window.addEventListener("scroll", updateScrollProgress, { passive: true });
 updateScrollProgress();
-
-

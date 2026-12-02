@@ -34,12 +34,14 @@
 
   <canvas id="ambient-particles" class="ambient-canvas"></canvas>
 
-  <div class="bg-glow bg-glow-1"></div>
-  <div class="bg-glow bg-glow-2"></div>
-  <div class="bg-glow bg-glow-3"></div>
-  <div class="bg-glow bg-glow-4"></div>
-  <div class="bg-glow bg-glow-5"></div>
-  <div class="bg-glow bg-glow-6"></div>
+  <div class="bg-glows-wrap" aria-hidden="true">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+    <div class="bg-glow bg-glow-4"></div>
+    <div class="bg-glow bg-glow-5"></div>
+    <div class="bg-glow bg-glow-6"></div>
+  </div>
 
   <header class="header">
     <div class="container header-inner">
@@ -74,8 +76,8 @@
           </svg>
         </button>
 
-        <a href="#" class="login">Увійти</a>
-        <a href="#" class="btn btn-blue btn-header-register">Зареєструватися</a>
+        <a href="#register" class="login" data-auth-modal="login">Увійти</a>
+        <a href="#register" class="btn btn-blue btn-header-register" data-auth-modal="register">Зареєструватися</a>
         <div class="lang">
           <img src="images/zondiconws_network.png" alt="Lang" class="lang-icon">
           <span>UA</span>
@@ -121,8 +123,8 @@
       </div>
 
       <div class="mobile-actions">
-        <a href="#" class="btn btn-outline-mobile">Увійти</a>
-        <a href="#" class="btn btn-blue btn-full">Зареєструватися</a>
+        <a href="#register" class="btn btn-outline-mobile" data-auth-modal="login">Увійти</a>
+        <a href="#register" class="btn btn-blue btn-full" data-auth-modal="register">Зареєструватися</a>
       </div>
 
       <div class="mobile-footer">
@@ -148,8 +150,8 @@
             Безпечне середовище для торгівлі криптовалютою з 2018 року. Низькі комісії, висока ліквідність та інструменти професійного рівня.
           </p>
 
-          <form class="hero-form" onsubmit="event.preventDefault();">
-            <input type="email" placeholder="Ел. пошта" required>
+          <form class="hero-form" id="hero-register-form">
+            <input type="email" id="hero-email-input" placeholder="Ел. пошта" required>
             <button type="submit" class="btn btn-blue">Почати торгувати</button>
           </form>
 
@@ -207,9 +209,10 @@
       <div class="container">
         <div class="glass-card about-card" data-aos="fade-up" data-aos-duration="800">
           <div class="about-info">
-            <!-- Lottie icon: leaf-pulse (PR4) -->
-            <div class="lottie-icon" id="lottie-leaf" data-aos="zoom-in" data-aos-delay="200"></div>
-            <span class="sub-title">ПРО НАС</span>
+            <div class="sub-title-row">
+              <div class="lottie-icon" id="lottie-leaf" title="Натисніть для паузи / відтворення"></div>
+              <span class="sub-title">ПРО НАС</span>
+            </div>
             <h2>Платформа для купівлі та продажу криптовалюти</h2>
             <p>
               Ми створили зручну, швидку та безпечну платформу для торгівлі цифровими активами. Наша місія — зробити криптовалюту доступною для кожного.
@@ -265,7 +268,7 @@
         <div class="glass-card markets-box" data-aos="fade-right" data-aos-duration="800">
           <div class="card-header">
             <h3>Популярні ринки</h3>
-            <a href="#" class="link-blue">Переглянути всі →</a>
+            <a href="#markets" class="link-blue" data-toggle-markets>Переглянути всі →</a>
           </div>
 
           <div class="table-container">
@@ -273,75 +276,107 @@
               <thead>
                 <tr>
                   <th>Пара</th>
-                  <th>Ціна</th>
-                  <th>Зміна (24г)</th>
+                  <th class="text-right">Ціна</th>
+                  <th class="text-right">Зміна (24г)</th>
                   <th class="text-right">Графік</th>
                 </tr>
               </thead>
               <tbody>
                 <tr data-symbol="btc">
                   <td class="pair-cell"><img src="images/1%201.png" alt="BTC"> <b>BTC / USDT</b></td>
-                  <td class="price-cell">63,362.92</td>
-                  <td class="change-cell blue-accent">-0.85%</td>
-                  <td class="text-right"><img src="images/1.png" alt="" class="chart-img"></td>
+                  <td class="price-cell text-right">63,362.92</td>
+                  <td class="change-cell blue-accent text-right">-0.85%</td>
+                  <td class="chart-cell text-right"><img src="images/1.png" alt="BTC графік" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="eth">
                   <td class="pair-cell"><img src="images/2%203.png" alt="ETH"> <b>ETH / USDT</b></td>
-                  <td class="price-cell">1,865.00</td>
-                  <td class="change-cell blue-accent">-0.44%</td>
-                  <td class="text-right"><img src="images/2.png" alt="" class="chart-img"></td>
+                  <td class="price-cell text-right">1,865.00</td>
+                  <td class="change-cell blue-accent text-right">-0.44%</td>
+                  <td class="chart-cell text-right"><img src="images/2.png" alt="ETH графік" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="bnb">
                   <td class="pair-cell"><img src="images/3%204.png" alt="BNB"> <b>BNB / USDT</b></td>
-                  <td class="price-cell">609.89</td>
-                  <td class="change-cell blue-accent">+1.58%</td>
-                  <td class="text-right"><img src="images/3.png" alt="" class="chart-img"></td>
+                  <td class="price-cell text-right">609.89</td>
+                  <td class="change-cell blue-accent text-right">+1.58%</td>
+                  <td class="chart-cell text-right"><img src="images/3.png" alt="BNB графік" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="sol">
                   <td class="pair-cell"><img src="images/4%202.png" alt="SOL"> <b>SOL / USDT</b></td>
-                  <td class="price-cell">131.33</td>
-                  <td class="change-cell blue-accent">-1.35%</td>
-                  <td class="text-right"><img src="images/4.png" alt="" class="chart-img"></td>
+                  <td class="price-cell text-right">131.33</td>
+                  <td class="change-cell blue-accent text-right">-1.35%</td>
+                  <td class="chart-cell text-right"><img src="images/4.png" alt="SOL графік" class="chart-img"></td>
                 </tr>
                 <tr data-symbol="xrp">
                   <td class="pair-cell"><img src="images/5%205.png" alt="XRP"> <b>XRP / USDT</b></td>
-                  <td class="price-cell">0.52</td>
-                  <td class="change-cell blue-accent">-0.90%</td>
-                  <td class="text-right"><img src="images/5.png" alt="" class="chart-img"></td>
+                  <td class="price-cell text-right">0.52</td>
+                  <td class="change-cell blue-accent text-right">-0.90%</td>
+                  <td class="chart-cell text-right"><img src="images/5.png" alt="XRP графік" class="chart-img"></td>
+                </tr>
+                <tr data-symbol="ada" class="extra-market-row" hidden>
+                  <td class="pair-cell"><span class="coin-badge">ADA</span> <b>ADA / USDT</b></td>
+                  <td class="price-cell text-right">0.68</td>
+                  <td class="change-cell blue-accent text-right">+2.45%</td>
+                  <td class="chart-cell text-right"><svg class="chart-svg" viewBox="0 0 72 24" fill="none"><polyline points="2,19 14,16 26,18 38,11 50,13 62,6 70,4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+                </tr>
+                <tr data-symbol="avax" class="extra-market-row" hidden>
+                  <td class="pair-cell"><span class="coin-badge">AVAX</span> <b>AVAX / USDT</b></td>
+                  <td class="price-cell text-right">34.18</td>
+                  <td class="change-cell blue-accent text-right">+3.12%</td>
+                  <td class="chart-cell text-right"><svg class="chart-svg" viewBox="0 0 72 24" fill="none"><polyline points="2,20 15,15 27,16 40,9 52,11 64,5 70,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+                </tr>
+                <tr data-symbol="ton" class="extra-market-row" hidden>
+                  <td class="pair-cell"><span class="coin-badge">TON</span> <b>TON / USDT</b></td>
+                  <td class="price-cell text-right">5.84</td>
+                  <td class="change-cell blue-accent text-right">+4.06%</td>
+                  <td class="chart-cell text-right"><svg class="chart-svg" viewBox="0 0 72 24" fill="none"><polyline points="2,18 14,19 25,13 38,14 51,7 63,8 70,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+                </tr>
+                <tr data-symbol="doge" class="extra-market-row" hidden>
+                  <td class="pair-cell"><span class="coin-badge">DOGE</span> <b>DOGE / USDT</b></td>
+                  <td class="price-cell text-right">0.19</td>
+                  <td class="change-cell blue-accent text-right">-1.12%</td>
+                  <td class="chart-cell text-right"><svg class="chart-svg" viewBox="0 0 72 24" fill="none"><polyline points="2,7 14,10 27,8 39,14 52,12 63,18 70,17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
+                </tr>
+                <tr data-symbol="link" class="extra-market-row" hidden>
+                  <td class="pair-cell"><span class="coin-badge">LINK</span> <b>LINK / USDT</b></td>
+                  <td class="price-cell text-right">18.42</td>
+                  <td class="change-cell blue-accent text-right">+1.94%</td>
+                  <td class="chart-cell text-right"><svg class="chart-svg" viewBox="0 0 72 24" fill="none"><polyline points="2,16 14,18 26,12 39,13 51,8 62,9 70,5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <a href="#" class="link-blue bottom-link">Переглянути всі ринки →</a>
+          <a href="#markets" class="link-blue bottom-link" data-toggle-markets>Переглянути всі ринки →</a>
         </div>
 
         <div class="side-column">
           <div class="glass-card news-box" data-aos="fade-left" data-aos-delay="100">
             <div class="card-header">
               <h3>Новини</h3>
-              <a href="#" class="link-blue">Переглянути всі →</a>
+              <a href="#news" class="link-blue" data-open-news>Переглянути всі →</a>
             </div>
             <ul class="news-list">
-              <li><span>Binance запускає нові торгові пари</span> <time>12 трав 2025</time></li>
-              <li><span>Оновлення системи безпеки</span> <time>10 трав 2025</time></li>
-              <li><span>Нові можливості для ф'ючерсної торгівлі</span> <time>8 трав 2025</time></li>
-              <li><span>Підтримка мережі Ethereum (Pectra) завершена</span> <time>6 трав 2025</time></li>
+              <li data-news-index="0"><span>Binance запускає нові торгові пари</span> <time>12 трав 2025</time></li>
+              <li data-news-index="1"><span>Оновлення системи безпеки</span> <time>10 трав 2025</time></li>
+              <li data-news-index="2"><span>Нові можливості для ф'ючерсної торгівлі</span> <time>8 трав 2025</time></li>
+              <li data-news-index="3"><span>Підтримка мережі Ethereum (Pectra) завершена</span> <time>6 трав 2025</time></li>
             </ul>
           </div>
 
           <div class="glass-card security-box" data-aos="fade-left" data-aos-delay="200">
             <div class="security-text">
+              <div class="sub-title-row">
+                <div class="lottie-icon" id="lottie-water" title="Натисніть для паузи / відтворення"></div>
+                <span class="sub-title">ЗАХИСТ 24/7</span>
+              </div>
               <h3>Безпека —<br>наш пріоритет</h3>
               <p>Багаторівневий захист ваших коштів і персональних даних.</p>
-              <a href="#" class="btn btn-blue btn-sm">Дізнатися більше</a>
+              <a href="#security" class="btn btn-blue btn-sm" data-open-security>Дізнатися більше</a>
             </div>
             <div class="lock-wrapper">
               <div class="lock-aura"></div>
               <div class="lock-scanner-beam"></div>
               <div class="lock-pulse-ring"></div>
-              <!-- Lottie icon: water-ripple (PR4) -->
-              <div class="lottie-icon lottie-icon-lg" id="lottie-water" style="position:absolute;top:6px;right:6px;z-index:10;"></div>
               <img src="images/Lock.png" alt="Захист та безпека" class="lock-img">
             </div>
           </div>
@@ -443,12 +478,13 @@
           </div>
 
           <div class="cta-text">
-            <!-- Lottie icon: compass-spin (PR4) -->
-            <div class="lottie-icon" id="lottie-compass" data-aos="zoom-in" data-aos-delay="300"></div>
-            <span class="sub-title">ГЛОБАЛЬНИЙ РИНОК</span>
+            <div class="sub-title-row">
+              <div class="lottie-icon" id="lottie-compass" title="Натисніть для паузи / відтворення"></div>
+              <span class="sub-title">ГЛОБАЛЬНИЙ РИНОК</span>
+            </div>
             <h2>Готові почати торгувати?</h2>
             <p>Приєднуйтесь до мільйонів користувачів і відкрийте світ криптовалют вже сьогодні.</p>
-            <a href="#" class="btn btn-blue btn-cta-glow">Зареєструватися зараз</a>
+            <a href="#register" class="btn btn-blue btn-cta-glow" data-auth-modal="register">Зареєструватися зараз</a>
           </div>
 
           <div class="cta-art">
@@ -565,6 +601,141 @@
       </div>
     </div>
   </footer>
+
+  <!-- Interactive Registration / Login Modal -->
+  <div class="auth-modal-overlay" id="auth-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="auth-modal-card">
+      <button type="button" class="auth-modal-close" id="auth-modal-close" aria-label="Закрити вікно">&times;</button>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab is-active" data-auth-tab="register" role="tab" aria-selected="true">Реєстрація</button>
+        <button type="button" class="auth-tab" data-auth-tab="login" role="tab" aria-selected="false">Увійти</button>
+      </div>
+
+      <!-- Registration / Login Form View -->
+      <div class="auth-view" id="auth-form-view">
+        <h3 id="auth-modal-title">Створіть акаунт ZeroCoin</h3>
+        <p class="auth-subtitle" id="auth-modal-subtitle">Приєднуйтесь до безпечної торгівлі криптовалютою за 30 секунд.</p>
+
+        <form class="auth-form" id="auth-form">
+          <div class="auth-field">
+            <label for="auth-email">Електронна пошта</label>
+            <input type="email" id="auth-email" placeholder="name@example.com" required autocomplete="email">
+          </div>
+
+          <div class="auth-field">
+            <label for="auth-password">Пароль</label>
+            <input type="password" id="auth-password" placeholder="Мінімум 6 символів" minlength="6" required autocomplete="new-password">
+          </div>
+
+          <div class="auth-field" id="auth-name-field">
+            <label for="auth-name">Ім'я або нікнейм</label>
+            <input type="text" id="auth-name" placeholder="Наприклад, AlexCrypto" autocomplete="username">
+          </div>
+
+          <label class="auth-checkbox" id="auth-terms-row">
+            <input type="checkbox" id="auth-terms" checked required>
+            <span>Я погоджуюся з умовами використання та політикою конфіденційності ZeroCoin</span>
+          </label>
+
+          <button type="submit" class="btn btn-blue btn-full auth-submit-btn" id="auth-submit-btn">
+            Зареєструватися
+          </button>
+        </form>
+      </div>
+
+      <!-- Loading / Registration In Progress View -->
+      <div class="auth-view auth-loading-view" id="auth-loading-view" hidden>
+        <div class="auth-spinner"></div>
+        <h3 id="auth-loading-title">Триває реєстрація...</h3>
+        <p class="auth-subtitle" id="auth-loading-step">Перевірка даних та створення захищеного профілю</p>
+        <div class="auth-progress-track">
+          <div class="auth-progress-fill" id="auth-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Success View -->
+      <div class="auth-view auth-success-view" id="auth-success-view" hidden>
+        <div class="auth-success-icon">✓</div>
+        <h3 id="auth-success-title">Реєстрація успішна!</h3>
+        <p class="auth-subtitle" id="auth-success-text">Ваш акаунт ZeroCoin створено та захищено. Можете розпочинати торгівлю.</p>
+        <button type="button" class="btn btn-blue btn-full" id="auth-done-btn">Перейти до торгівлі</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- News Modal -->
+  <div class="auth-modal-overlay" id="news-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="news-modal-title">
+    <div class="auth-modal-card info-modal-card">
+      <button type="button" class="auth-modal-close" data-close-modal="news-modal" aria-label="Закрити вікно">&times;</button>
+      <span class="sub-title">ОСТАННІ ПОДІЇ</span>
+      <h3 id="news-modal-title">Усі новини ZeroCoin</h3>
+      <p class="auth-subtitle">Актуальні оновлення ринку, нові лістинги та покращення платформи.</p>
+
+      <div class="info-modal-list">
+        <article class="info-news-item" data-news-card="0">
+          <div class="info-news-meta"><span class="info-tag">Лістинг</span><time>12 трав 2025</time></div>
+          <h4>Binance та ZeroCoin запускають нові торгові пари</h4>
+          <p>Додано миттєвий спот-обмін для провідних L1 та AI-токенів із нульовою комісією мейкера на перші 14 днів.</p>
+        </article>
+
+        <article class="info-news-item" data-news-card="1">
+          <div class="info-news-meta"><span class="info-tag">Безпека</span><time>10 трав 2025</time></div>
+          <h4>Масштабне оновлення системи безпеки 3.0</h4>
+          <p>Впроваджено апаратний захист ключів та автоматичне виявлення підозрілих транзакцій у реальному часі.</p>
+        </article>
+
+        <article class="info-news-item" data-news-card="2">
+          <div class="info-news-meta"><span class="info-tag">Торгівля</span><time>8 трав 2025</time></div>
+          <h4>Нові можливості для ф'ючерсної торгівлі</h4>
+          <p>Покращено швидкість виконання ордерів до 1.8 мс та додано гнучке налаштування стоп-лосів прямо на графіку.</p>
+        </article>
+
+        <article class="info-news-item" data-news-card="3">
+          <div class="info-news-meta"><span class="info-tag">Мережа</span><time>6 трав 2025</time></div>
+          <h4>Підтримка мережі Ethereum (Pectra) завершена</h4>
+          <p>Усі депозити та виведення ETH і токенів ERC-20 працюють у штатному режимі зі зниженою комісією мережі.</p>
+        </article>
+
+        <article class="info-news-item">
+          <div class="info-news-meta"><span class="info-tag">Сервіс</span><time>2 трав 2025</time></div>
+          <h4>Зниження комісій на P2P та швидкі карткові поповнення</h4>
+          <p>Комісія на поповнення з банківських карток знижена вдвічі для верифікованих користувачів ZeroCoin.</p>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Details Modal -->
+  <div class="auth-modal-overlay" id="security-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="security-modal-title">
+    <div class="auth-modal-card info-modal-card">
+      <button type="button" class="auth-modal-close" data-close-modal="security-modal" aria-label="Закрити вікно">&times;</button>
+      <span class="sub-title">ЗАХИСТ КОШТІВ</span>
+      <h3 id="security-modal-title">Безпека — наш головний пріоритет</h3>
+      <p class="auth-subtitle">Багаторівнева архітектура захисту ваших цифрових активів та персональних даних.</p>
+
+      <div class="security-details-grid">
+        <div class="security-detail-card">
+          <h5>Холодне зберігання 95%</h5>
+          <p>Переважна більшість активів зберігається на ізольованих офлайн-гаманцях із мультипідписом.</p>
+        </div>
+        <div class="security-detail-card">
+          <h5>SAFU-фонд та резерви 1:1</h5>
+          <p>Активи користувачів повністю забезпечені резервами та застраховані окремим фондом захисту.</p>
+        </div>
+        <div class="security-detail-card">
+          <h5>Біометрія та 2FA</h5>
+          <p>Підтвердження входу та виведення коштів через Passkey, Google Authenticator і біометричні ключі.</p>
+        </div>
+        <div class="security-detail-card">
+          <h5>AI-моніторинг 24/7</h5>
+          <p>Автоматичний захист від фішингу та миттєве блокування нетипових запитів доступу.</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-blue btn-full" id="security-register-btn">Створити захищений акаунт</button>
+    </div>
+  </div>
 
   <!-- AOS Library (PR4) -->
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
