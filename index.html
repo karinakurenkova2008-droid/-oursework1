@@ -359,7 +359,7 @@
           <div class="glass-card news-box" data-aos="fade-left" data-aos-delay="100">
             <div class="card-header">
               <h3>Новини</h3>
-              <a href="#news" class="link-blue" data-open-news>Переглянути всі →</a>
+              <a href="#news" class="link-blue" data-open-news>Останні події →</a>
             </div>
             <ul class="news-list">
               <li data-news-index="0"><span>Binance запускає нові торгові пари</span> <time>12 трав 2025</time></li>
@@ -854,43 +854,83 @@
     </div>
   </div>
 
-  <!-- News Modal -->
+  <!-- News Modal ("Останні події") -->
   <div class="auth-modal-overlay" id="news-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="news-modal-title">
-    <div class="auth-modal-card info-modal-card">
+    <div class="auth-modal-card info-modal-card news-modal-wide">
       <button type="button" class="auth-modal-close" data-close-modal="news-modal" aria-label="Закрити вікно">&times;</button>
       <span class="sub-title">ОСТАННІ ПОДІЇ</span>
-      <h3 id="news-modal-title">Усі новини ZeroCoin</h3>
-      <p class="auth-subtitle">Актуальні оновлення ринку, нові лістинги та покращення платформи.</p>
+      <h3 id="news-modal-title">Стрічка подій ZeroCoin</h3>
+      <p class="auth-subtitle">Актуальні оновлення ринку, лістинги та покращення безпеки. Оберіть категорію або розгорніть деталі.</p>
+
+      <div class="news-filter-bar" id="news-filter-bar" role="tablist" aria-label="Фільтр подій">
+        <button type="button" class="news-filter-pill is-active" data-news-filter="all">Усі</button>
+        <button type="button" class="news-filter-pill" data-news-filter="listing">Лістинг</button>
+        <button type="button" class="news-filter-pill" data-news-filter="security">Безпека</button>
+        <button type="button" class="news-filter-pill" data-news-filter="trade">Торгівля</button>
+        <button type="button" class="news-filter-pill" data-news-filter="network">Мережа</button>
+      </div>
 
       <div class="info-modal-list">
-        <article class="info-news-item" data-news-card="0">
+        <article class="info-news-item" data-news-card="0" data-news-cat="listing">
           <div class="info-news-meta"><span class="info-tag">Лістинг</span><time>12 трав 2025</time></div>
           <h4>Binance та ZeroCoin запускають нові торгові пари</h4>
           <p>Додано миттєвий спот-обмін для провідних L1 та AI-токенів із нульовою комісією мейкера на перші 14 днів.</p>
+          <div class="news-extra" hidden>
+            Серед нових активів — пари з миттєвою ліквідністю, зниженим спредом і підтримкою лімітних ордерів прямо з мобільного кабінету.
+          </div>
+          <div class="info-news-actions">
+            <button type="button" class="news-expand-btn" data-toggle-news-extra>Детальніше ↓</button>
+            <span class="news-hot-pill">Нове</span>
+          </div>
         </article>
 
-        <article class="info-news-item" data-news-card="1">
+        <article class="info-news-item" data-news-card="1" data-news-cat="security">
           <div class="info-news-meta"><span class="info-tag">Безпека</span><time>10 трав 2025</time></div>
           <h4>Масштабне оновлення системи безпеки 3.0</h4>
           <p>Впроваджено апаратний захист ключів та автоматичне виявлення підозрілих транзакцій у реальному часі.</p>
+          <div class="news-extra" hidden>
+            95% коштів користувачів зберігаються в ізольованих холодних сховищах із мультипідписом та додатковим контролем доступу 24/7.
+          </div>
+          <div class="info-news-actions">
+            <button type="button" class="news-expand-btn" data-toggle-news-extra>Детальніше ↓</button>
+            <span class="news-hot-pill">Важливо</span>
+          </div>
         </article>
 
-        <article class="info-news-item" data-news-card="2">
+        <article class="info-news-item" data-news-card="2" data-news-cat="trade">
           <div class="info-news-meta"><span class="info-tag">Торгівля</span><time>8 трав 2025</time></div>
           <h4>Нові можливості для ф'ючерсної торгівлі</h4>
           <p>Покращено швидкість виконання ордерів до 1.8 мс та додано гнучке налаштування стоп-лосів прямо на графіку.</p>
+          <div class="news-extra" hidden>
+            Оновлений торговий рушій опрацьовує до 140 000 запитів за секунду без прослизання навіть під час високої волатильності.
+          </div>
+          <div class="info-news-actions">
+            <button type="button" class="news-expand-btn" data-toggle-news-extra>Детальніше ↓</button>
+          </div>
         </article>
 
-        <article class="info-news-item" data-news-card="3">
+        <article class="info-news-item" data-news-card="3" data-news-cat="network">
           <div class="info-news-meta"><span class="info-tag">Мережа</span><time>6 трав 2025</time></div>
           <h4>Підтримка мережі Ethereum (Pectra) завершена</h4>
           <p>Усі депозити та виведення ETH і токенів ERC-20 працюють у штатному режимі зі зниженою комісією мережі.</p>
+          <div class="news-extra" hidden>
+            Користувачі можуть робити перекази через оновлену мережу з підтвердженням за лічені секунди без додаткового очікування.
+          </div>
+          <div class="info-news-actions">
+            <button type="button" class="news-expand-btn" data-toggle-news-extra>Детальніше ↓</button>
+          </div>
         </article>
 
-        <article class="info-news-item">
+        <article class="info-news-item" data-news-cat="trade">
           <div class="info-news-meta"><span class="info-tag">Сервіс</span><time>2 трав 2025</time></div>
           <h4>Зниження комісій на P2P та швидкі карткові поповнення</h4>
           <p>Комісія на поповнення з банківських карток знижена вдвічі для верифікованих користувачів ZeroCoin.</p>
+          <div class="news-extra" hidden>
+            Усі нові акаунти після реєстрації автоматично отримують рівень VIP 1 зі зниженою торговою комісією 0.1%.
+          </div>
+          <div class="info-news-actions">
+            <button type="button" class="news-expand-btn" data-toggle-news-extra>Детальніше ↓</button>
+          </div>
         </article>
       </div>
     </div>
@@ -924,6 +964,222 @@
       </div>
 
       <button type="button" class="btn btn-blue btn-full" id="security-register-btn">Створити захищений акаунт</button>
+    </div>
+  </div>
+
+  <!-- Personal Cabinet & Wallet Dashboard Modal -->
+  <div class="auth-modal-overlay" id="cabinet-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cabinet-user-name">
+    <div class="auth-modal-card cabinet-modal-card">
+      <button type="button" class="auth-modal-close" data-close-modal="cabinet-modal" aria-label="Закрити кабінет">&times;</button>
+
+      <!-- Top Profile Bar -->
+      <div class="cabinet-header">
+        <div class="cabinet-profile">
+          <div class="cabinet-avatar-wrap">
+            <button type="button" class="cabinet-avatar" id="cabinet-avatar-btn" title="Обрати аватар або завантажити фото">
+              <span id="cabinet-avatar">ZC</span>
+              <img id="cabinet-avatar-img" alt="Аватар" hidden>
+              <span class="cabinet-avatar-cam" aria-hidden="true">✎</span>
+            </button>
+            <input type="file" id="cabinet-avatar-input" accept="image/*" hidden>
+          </div>
+          <div class="cabinet-user-meta">
+            <div class="cabinet-name-row">
+              <h3 id="cabinet-user-name">Трейдер ZeroCoin</h3>
+              <span class="cabinet-vip-badge">VIP 1 • Захищено</span>
+            </div>
+            <p id="cabinet-user-email">trader@zerocoin.io</p>
+            <div class="cabinet-avatar-actions">
+              <button type="button" class="cabinet-mini-link" id="cabinet-open-avatar-picker">Обрати аватар / смайл</button>
+              <button type="button" class="cabinet-mini-link" id="cabinet-upload-photo-link">Завантажити фото</button>
+              <button type="button" class="cabinet-mini-link" id="cabinet-reset-photo-link" hidden>Скинути</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cabinet-header-controls">
+          <div class="cabinet-currency-wrap">
+            <span>Валюта:</span>
+            <div class="zc-dropdown" id="currency-dropdown">
+              <button type="button" class="zc-dropdown-btn" id="currency-dropdown-btn" aria-expanded="false">
+                <span id="currency-dropdown-label">USD ($)</span>
+                <span class="zc-dropdown-arrow">▾</span>
+              </button>
+              <div class="zc-dropdown-menu" id="currency-dropdown-menu" hidden></div>
+            </div>
+          </div>
+          <button type="button" class="cabinet-logout-btn" id="cabinet-logout-btn">Вийти</button>
+        </div>
+      </div>
+
+      <!-- Emoji & Custom Avatar Picker Drawer -->
+      <div class="avatar-picker-drawer" id="avatar-picker-drawer" hidden>
+        <div class="avatar-picker-head">
+          <span>Оберіть аватар-стікер або завантажте власне фото</span>
+          <button type="button" class="cabinet-mini-link" id="avatar-picker-close">Закрити</button>
+        </div>
+        <div class="avatar-emoji-grid" id="avatar-emoji-grid"></div>
+      </div>
+
+      <!-- Total Wallet Hero Card -->
+      <div class="cabinet-balance-hero">
+        <div class="cabinet-balance-info">
+          <span class="cabinet-label">ЗАГАЛЬНИЙ БАЛАНС ГАМАНЦЯ</span>
+          <div class="cabinet-balance-row">
+            <strong class="cabinet-total-usd" id="cabinet-total-usd">$10,000.00</strong>
+            <span class="cabinet-pnl-pill" id="cabinet-pnl-pill">+2.54% (24г)</span>
+          </div>
+          <div class="cabinet-address-row">
+            <span class="cabinet-wallet-addr" id="cabinet-wallet-addr">ZC-0x7F4A...9E2C</span>
+            <button type="button" class="cabinet-copy-btn" id="cabinet-copy-addr">Копіювати</button>
+          </div>
+        </div>
+        <div class="cabinet-hero-actions">
+          <button type="button" class="cabinet-bonus-btn" id="cabinet-bonus-btn">+1,000 USDT Бонус</button>
+          <button type="button" class="btn btn-blue btn-sm" id="cabinet-quick-trade-cta">Швидка торгівля →</button>
+        </div>
+      </div>
+
+      <!-- Cabinet Navigation Tabs -->
+      <div class="cabinet-tabs" role="tablist">
+        <button type="button" class="cabinet-tab is-active" data-cabinet-tab="wallet">Гаманець</button>
+        <button type="button" class="cabinet-tab" data-cabinet-tab="trade">Торгівля</button>
+        <button type="button" class="cabinet-tab" data-cabinet-tab="perks">Досягнення й історія</button>
+      </div>
+
+      <!-- Tab 1: Wallet & Portfolio Allocation -->
+      <div class="cabinet-pane" id="cabinet-pane-wallet">
+        <div class="cabinet-alloc-wrap">
+          <div class="cabinet-alloc-head">
+            <span>Структура портфеля</span>
+            <span id="cabinet-asset-count">6 активів</span>
+          </div>
+          <div class="cabinet-alloc-bar" id="cabinet-alloc-bar"></div>
+        </div>
+        <div class="cabinet-assets-list" id="cabinet-assets-list"></div>
+      </div>
+
+      <!-- Tab 2: Quick Demo Trade Terminal -->
+      <div class="cabinet-pane" id="cabinet-pane-trade" hidden>
+        <div class="trade-terminal-grid">
+          <div class="trade-pair-panel">
+            <div class="trade-quick-pills" aria-label="Швидкий вибір пари">
+              <button type="button" class="trade-pair-chip is-active" data-quick-pair="BTC">BTC</button>
+              <button type="button" class="trade-pair-chip" data-quick-pair="ETH">ETH</button>
+              <button type="button" class="trade-pair-chip" data-quick-pair="SOL">SOL</button>
+              <button type="button" class="trade-pair-chip" data-quick-pair="TON">TON</button>
+            </div>
+
+            <span class="cabinet-field-label">Торгова пара</span>
+            <div class="zc-dropdown zc-dropdown-full" id="pair-dropdown">
+              <button type="button" class="zc-dropdown-btn zc-dropdown-btn-lg" id="pair-dropdown-btn" aria-expanded="false">
+                <span class="zc-pair-btn-inner" id="pair-dropdown-label">BTC / USDT — Bitcoin</span>
+                <span class="zc-dropdown-arrow">▾</span>
+              </button>
+              <div class="zc-dropdown-menu zc-dropdown-menu-tall" id="pair-dropdown-menu" hidden></div>
+            </div>
+
+            <div class="trade-price-box">
+              <div>
+                <span class="cabinet-field-label">Поточна ціна</span>
+                <strong class="trade-live-price" id="trade-live-price">$63,362.92</strong>
+              </div>
+              <span class="trade-change-badge" id="trade-live-change">-0.85%</span>
+            </div>
+
+            <div class="trade-chart-card">
+              <div class="trade-chart-head">
+                <span class="trade-chart-hl" id="trade-chart-hl">Макс: $64,120 • Мін: $62,480</span>
+                <div class="trade-tf-row">
+                  <button type="button" class="trade-tf-btn" data-tf="1h">1Г</button>
+                  <button type="button" class="trade-tf-btn is-active" data-tf="1d">1Д</button>
+                  <button type="button" class="trade-tf-btn" data-tf="1w">1Т</button>
+                </div>
+              </div>
+              <svg id="trade-mini-svg" viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="tradeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#316DEF" stop-opacity="0.38"></stop>
+                    <stop offset="100%" stop-color="#316DEF" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <line class="chart-grid-line" x1="0" y1="18" x2="240" y2="18"></line>
+                <line class="chart-grid-line" x1="0" y1="38" x2="240" y2="38"></line>
+                <line class="chart-grid-line" x1="0" y1="58" x2="240" y2="58"></line>
+                <polygon id="trade-chart-area" fill="url(#tradeAreaGrad)" points=""></polygon>
+                <polyline id="trade-chart-line" fill="none" stroke="#00d2ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+                <circle id="trade-chart-dot" cx="236" cy="26" r="3.5" fill="#00d2ff"></circle>
+              </svg>
+            </div>
+          </div>
+
+          <form class="trade-order-panel" id="trade-order-form">
+            <div class="trade-side-toggle">
+              <button type="button" class="trade-side-btn is-active" data-trade-side="buy">Купити</button>
+              <button type="button" class="trade-side-btn" data-trade-side="sell">Продати</button>
+            </div>
+
+            <div class="trade-avail-row">
+              <span>Доступно:</span>
+              <strong id="trade-available-balance">10,000.00 USDT</strong>
+            </div>
+
+            <div class="auth-field">
+              <label for="trade-amount-input" id="trade-amount-label">Сума в USDT</label>
+              <input type="number" id="trade-amount-input" step="any" min="0" placeholder="500" value="500" required>
+            </div>
+
+            <div class="trade-pct-row">
+              <button type="button" class="trade-pct-btn" data-trade-pct="0.25">25%</button>
+              <button type="button" class="trade-pct-btn" data-trade-pct="0.5">50%</button>
+              <button type="button" class="trade-pct-btn" data-trade-pct="0.75">75%</button>
+              <button type="button" class="trade-pct-btn" data-trade-pct="1">MAX</button>
+            </div>
+
+            <div class="trade-summary-box">
+              <div><span>Ви отримаєте:</span><strong id="trade-receive-preview">0.00788 BTC</strong></div>
+              <div><span>Еквівалент:</span><span id="trade-fiat-preview">$500.00</span></div>
+              <div><span>Комісія (0.1%):</span><span id="trade-fee-preview">$0.50</span></div>
+            </div>
+
+            <button type="submit" class="btn btn-blue btn-full" id="trade-submit-btn">Купити BTC</button>
+            <div class="trade-feedback" id="trade-feedback" hidden></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tab 3: Achievements, Codes & Order History -->
+      <div class="cabinet-pane" id="cabinet-pane-perks" hidden>
+        <div class="perks-section-title">Досягнення трейдера</div>
+        <div class="achievements-grid" id="cabinet-achievements-grid"></div>
+
+        <div class="codes-split-grid">
+          <div class="referral-card">
+            <div>
+              <span class="cabinet-label">VIP-ПРОМОКОД • +20% КЕШБЕК КОМІСІЇ</span>
+              <strong class="referral-code">ZEROCOIN-VIP</strong>
+            </div>
+            <button type="button" class="cabinet-copy-btn" id="cabinet-copy-ref">Скопіювати</button>
+          </div>
+
+          <div class="referral-card">
+            <div>
+              <span class="cabinet-label">ТЕСТОВИЙ API-КЛЮЧ КАБІНЕТУ</span>
+              <strong class="referral-code">zc_live_98F4...A71C</strong>
+            </div>
+            <button type="button" class="cabinet-copy-btn" id="cabinet-copy-api">Скопіювати</button>
+          </div>
+        </div>
+
+        <form class="promo-redeem-form" id="promo-redeem-form">
+          <input type="text" id="promo-code-input" placeholder="Введіть промокод (напр. START500 або ZEROCOIN-VIP)">
+          <button type="submit" class="btn btn-blue btn-sm">Активувати +500 USDT</button>
+        </form>
+        <div class="trade-feedback" id="promo-feedback" hidden></div>
+
+        <div class="perks-section-title">Історія останніх операцій</div>
+        <div class="cabinet-history-list" id="cabinet-history-list"></div>
+      </div>
     </div>
   </div>
 

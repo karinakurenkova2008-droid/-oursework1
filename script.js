@@ -76,7 +76,83 @@ document.addEventListener("DOMContentLoaded", function () {
     }, { passive: true });
   }
 
-  // --- 2. Interactive Registration / Login Modal ---
+  // --- 2. Interactive Registration / Login Modal & Personal Cabinet ---
+  const CABINET_STORAGE_KEY = "zerocoin-cabinet-v2";
+  const AVATAR_EMOJIS = ["🚀", "💎", "🦊", "⚡", "👑", "🐉", "🐱", "🌌", "🔥", "🛸"];
+  const CORE_WALLET_COINS = ["BTC", "ETH", "SOL", "TON", "BNB", "XRP"];
+  const MARKET_COINS = {
+    BTC:  { name: "Bitcoin",   price: 63362.92, change: "-0.85%", color: "#f59e0b", chart: [48, 44, 52, 39, 43, 30, 26] },
+    ETH:  { name: "Ethereum",  price: 1865.00,  change: "-0.44%", color: "#3b82f6", chart: [42, 46, 38, 41, 33, 35, 29] },
+    BNB:  { name: "BNB",       price: 609.89,   change: "+1.58%", color: "#eab308", chart: [56, 50, 52, 40, 34, 24, 18] },
+    SOL:  { name: "Solana",    price: 131.33,   change: "-1.35%", color: "#00d2ff", chart: [32, 36, 44, 41, 49, 46, 52] },
+    XRP:  { name: "XRP",       price: 0.52,     change: "-0.90%", color: "#64748b", chart: [38, 42, 39, 46, 44, 50, 48] },
+    ADA:  { name: "Cardano",   price: 0.68,     change: "+2.45%", color: "#2563eb", chart: [58, 50, 54, 38, 42, 22, 14] },
+    AVAX: { name: "Avalanche", price: 34.18,    change: "+3.12%", color: "#ef4444", chart: [60, 48, 50, 34, 36, 18, 12] },
+    TON:  { name: "Toncoin",   price: 5.84,     change: "+4.06%", color: "#0ea5e9", chart: [56, 58, 42, 44, 26, 28, 10] },
+    DOGE: { name: "Dogecoin",  price: 0.19,     change: "-1.12%", color: "#d97706", chart: [24, 32, 28, 42, 38, 52, 48] },
+    LINK: { name: "Chainlink", price: 18.42,    change: "+1.94%", color: "#1d4ed8", chart: [50, 54, 38, 40, 26, 28, 18] }
+  };
+
+  function loadCabinetState() {
+    try {
+      const rawV2 = localStorage.getItem(CABINET_STORAGE_KEY);
+      if (rawV2) return JSON.parse(rawV2);
+      const rawV1 = localStorage.getItem("zerocoin-cabinet-v1");
+      if (rawV1) {
+        const prev = JSON.parse(rawV1);
+        if (prev && prev.user) {
+          prev.balances = Object.assign({ USDT: 7850, BTC: 0.008, ETH: 0.35, SOL: 2.5, TON: 55, BNB: 0.5, XRP: 180 }, prev.balances || {});
+          saveCabinetState(prev);
+          return prev;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveCabinetState(state) {
+    try {
+      if (state) {
+        localStorage.setItem(CABINET_STORAGE_KEY, JSON.stringify(state));
+      } else {
+        localStorage.removeItem(CABINET_STORAGE_KEY);
+        localStorage.removeItem("zerocoin-cabinet-v1");
+      }
+    } catch (e) {}
+  }
+
+  function createInitialAccount(nickname, email) {
+    const cleanName = nickname || "Трейдер";
+    const nowTime = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+    return {
+      user: {
+        name: cleanName,
+        email: email || "trader@zerocoin.io",
+        address: "ZC-0x7F4A...9E2C"
+      },
+      currency: "USD",
+      balances: {
+        USDT: 7850,
+        BTC: 0.008,
+        ETH: 0.35,
+        SOL: 2.5,
+        TON: 55,
+        BNB: 0.5,
+        XRP: 180
+      },
+      tradesCount: 0,
+      history: [
+        {
+          title: "Стартовий крипто-портфель ZeroCoin",
+          amount: "$10,000+ у 7 активах",
+          time: nowTime
+        }
+      ]
+    };
+  }
+
+  let cabinetState = loadCabinetState();
+
   const authModal = document.getElementById("auth-modal");
   const authCloseBtn = document.getElementById("auth-modal-close");
   const authTabs = document.querySelectorAll("[data-auth-tab]");
@@ -174,12 +250,735 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.classList.remove("no-scroll");
   }
 
+  const cabinetModal = document.getElementById("cabinet-modal");
+  const headerRegBtn = document.querySelector(".btn-header-register");
+  const headerLoginLink = document.querySelector(".header-actions .login");
+  const mobileRegBtn = document.querySelector('.mobile-actions [data-auth-modal="register"]');
+  const mobileLoginBtn = document.querySelector('.mobile-actions [data-auth-modal="login"]');
+
+  const CURRENCIES = {
+    USD: { symbol: "$", rate: 1 },
+    UAH: { symbol: "₴", rate: 41.35 },
+    EUR: { symbol: "€", rate: 0.92 },
+    GBP: { symbol: "£", rate: 0.79 },
+    PLN: { symbol: "zł", rate: 4.02 }
+  };
+
+  let pendingTradeSymbol = null;
+  let selectedTradePair = "BTC";
+  let currentTradeSide = "buy";
+  let currentChartTf = "1d";
+
+  function getActiveCurrency() {
+    const code = (cabinetState && cabinetState.currency && CURRENCIES[cabinetState.currency])
+      ? cabinetState.currency
+      : "USD";
+    return { code, ...CURRENCIES[code] };
+  }
+
+  function syncHeaderAuthUI() {
+    if (cabinetState && cabinetState.user) {
+      const name = cabinetState.user.name;
+      const emojiPrefix = cabinetState.user.avatarEmoji ? `${cabinetState.user.avatarEmoji} ` : "";
+      if (headerRegBtn) {
+        headerRegBtn.textContent = `${emojiPrefix}${name} • Кабінет`;
+        headerRegBtn.classList.add("btn-header-registered");
+      }
+      if (headerLoginLink) headerLoginLink.style.display = "none";
+      if (mobileRegBtn) mobileRegBtn.textContent = `Кабінет (${emojiPrefix}${name})`;
+      if (mobileLoginBtn) mobileLoginBtn.style.display = "none";
+    } else {
+      if (headerRegBtn) {
+        headerRegBtn.textContent = "Зареєструватися";
+        headerRegBtn.classList.remove("btn-header-registered");
+      }
+      if (headerLoginLink) headerLoginLink.style.display = "";
+      if (mobileRegBtn) mobileRegBtn.textContent = "Зареєструватися";
+      if (mobileLoginBtn) mobileLoginBtn.style.display = "";
+    }
+  }
+
+  function formatUsd(usdVal) {
+    const cur = getActiveCurrency();
+    const converted = usdVal * cur.rate;
+    const formatted = converted.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return cur.code === "PLN" ? `${formatted} ${cur.symbol}` : `${cur.symbol}${formatted}`;
+  }
+
+  function formatCoinAmount(val, sym) {
+    if (sym === "USDT") return val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const price = MARKET_COINS[sym] ? MARKET_COINS[sym].price : 1;
+    const digits = price >= 1000 ? 5 : price >= 10 ? 3 : 2;
+    return Number(val.toFixed(digits)).toString();
+  }
+
+  function getPortfolioMetrics() {
+    if (!cabinetState) return { totalUsd: 0, items: [] };
+    const balances = cabinetState.balances || {};
+    const items = [];
+    let totalUsd = 0;
+
+    const usdtBal = balances.USDT || 0;
+    totalUsd += usdtBal;
+    items.push({ sym: "USDT", name: "Tether USD", amount: usdtBal, usd: usdtBal, color: "#10b981" });
+
+    Object.keys(MARKET_COINS).forEach((sym) => {
+      const amt = balances[sym] || 0;
+      const isCore = CORE_WALLET_COINS.includes(sym);
+      if (amt > 0.000001 || isCore) {
+        const usd = amt * MARKET_COINS[sym].price;
+        totalUsd += usd;
+        items.push({ sym, name: MARKET_COINS[sym].name, amount: amt, usd, color: MARKET_COINS[sym].color });
+      }
+    });
+
+    items.sort((a, b) => b.usd - a.usd);
+    return { totalUsd, items };
+  }
+
+  function switchCabinetTab(tabName) {
+    if (!cabinetModal) return;
+    cabinetModal.querySelectorAll("[data-cabinet-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-cabinet-tab") === tabName);
+    });
+    const panes = {
+      wallet: document.getElementById("cabinet-pane-wallet"),
+      trade: document.getElementById("cabinet-pane-trade"),
+      perks: document.getElementById("cabinet-pane-perks")
+    };
+    Object.keys(panes).forEach((key) => {
+      if (panes[key]) panes[key].hidden = key !== tabName;
+    });
+  }
+
+  function getChartSeriesForTf(baseChart, tf) {
+    if (tf === "1h") return baseChart.map((y, idx) => Math.max(8, Math.min(64, y + (idx % 2 === 0 ? -5 : 4))));
+    if (tf === "1w") return baseChart.map((y, idx) => Math.max(8, Math.min(64, Math.round(y * 0.88 + (6 - idx) * 2))));
+    return baseChart;
+  }
+
+  function closeAllCustomDropdowns() {
+    document.querySelectorAll(".zc-dropdown.is-open").forEach((dd) => {
+      dd.classList.remove("is-open");
+      const btn = dd.querySelector(".zc-dropdown-btn");
+      const menu = dd.querySelector(".zc-dropdown-menu");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      if (menu) menu.hidden = true;
+    });
+  }
+
+  function renderCustomDropdowns() {
+    const curLabel = document.getElementById("currency-dropdown-label");
+    const curMenu = document.getElementById("currency-dropdown-menu");
+    const activeCur = getActiveCurrency();
+    if (curLabel) curLabel.textContent = `${activeCur.code} (${activeCur.symbol})`;
+    if (curMenu) {
+      curMenu.innerHTML = Object.keys(CURRENCIES).map((code) => {
+        const info = CURRENCIES[code];
+        const isSel = code === activeCur.code;
+        return `
+          <button type="button" class="zc-dropdown-option ${isSel ? "is-selected" : ""}" data-currency-opt="${code}">
+            <span>${code} (${info.symbol})</span>
+            <span>${isSel ? "✓" : ""}</span>
+          </button>`;
+      }).join("");
+      curMenu.querySelectorAll("[data-currency-opt]").forEach((opt) => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (!cabinetState) return;
+          cabinetState.currency = opt.getAttribute("data-currency-opt");
+          saveCabinetState(cabinetState);
+          closeAllCustomDropdowns();
+          renderCabinet();
+        });
+      });
+    }
+
+    const pairLabel = document.getElementById("pair-dropdown-label");
+    const pairMenu = document.getElementById("pair-dropdown-menu");
+    const curCoin = MARKET_COINS[selectedTradePair] || MARKET_COINS.BTC;
+    if (pairLabel) {
+      pairLabel.innerHTML = `<span class="zc-opt-left"><span class="zc-opt-dot" style="background:${curCoin.color}"></span><span>${selectedTradePair} / USDT — ${curCoin.name}</span></span>`;
+    }
+    if (pairMenu) {
+      pairMenu.innerHTML = Object.keys(MARKET_COINS).map((sym) => {
+        const c = MARKET_COINS[sym];
+        const isSel = sym === selectedTradePair;
+        return `
+          <button type="button" class="zc-dropdown-option ${isSel ? "is-selected" : ""}" data-pair-opt="${sym}">
+            <span class="zc-opt-left"><span class="zc-opt-dot" style="background:${c.color}"></span><span>${sym} / USDT · ${c.name}</span></span>
+            <span class="zc-opt-price">${formatUsd(c.price)}</span>
+          </button>`;
+      }).join("");
+      pairMenu.querySelectorAll("[data-pair-opt]").forEach((opt) => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectedTradePair = opt.getAttribute("data-pair-opt") || "BTC";
+          closeAllCustomDropdowns();
+          renderCustomDropdowns();
+          updateTradePreview();
+        });
+      });
+    }
+  }
+
+  function updateTradePreview() {
+    const priceEl = document.getElementById("trade-live-price");
+    const changeEl = document.getElementById("trade-live-change");
+    const hlEl = document.getElementById("trade-chart-hl");
+    const chartLine = document.getElementById("trade-chart-line");
+    const chartArea = document.getElementById("trade-chart-area");
+    const chartDot = document.getElementById("trade-chart-dot");
+    const availEl = document.getElementById("trade-available-balance");
+    const labelEl = document.getElementById("trade-amount-label");
+    const inputEl = document.getElementById("trade-amount-input");
+    const receiveEl = document.getElementById("trade-receive-preview");
+    const fiatEl = document.getElementById("trade-fiat-preview");
+    const feeEl = document.getElementById("trade-fee-preview");
+    const submitBtn = document.getElementById("trade-submit-btn");
+
+    if (!cabinetState) return;
+    const sym = selectedTradePair || "BTC";
+    const coin = MARKET_COINS[sym] || MARKET_COINS.BTC;
+
+    if (cabinetModal) {
+      cabinetModal.querySelectorAll("[data-quick-pair]").forEach((chip) => {
+        chip.classList.toggle("is-active", chip.getAttribute("data-quick-pair") === sym);
+      });
+    }
+
+    if (priceEl) priceEl.textContent = formatUsd(coin.price);
+    if (changeEl) changeEl.textContent = coin.change;
+    if (hlEl) {
+      const spread = currentChartTf === "1h" ? 0.008 : currentChartTf === "1w" ? 0.048 : 0.022;
+      hlEl.textContent = `Макс: ${formatUsd(coin.price * (1 + spread))} • Мін: ${formatUsd(coin.price * (1 - spread))}`;
+    }
+
+    if (chartLine && chartArea && coin.chart) {
+      const series = getChartSeriesForTf(coin.chart, currentChartTf);
+      const pts = series.map((y, idx) => `${idx * 40},${y}`).join(" ");
+      chartLine.setAttribute("points", pts);
+      chartArea.setAttribute("points", `0,72 ${pts} 240,72`);
+      if (chartDot && series.length) {
+        chartDot.setAttribute("cx", String((series.length - 1) * 40));
+        chartDot.setAttribute("cy", String(series[series.length - 1]));
+      }
+    }
+
+    const usdtAvail = cabinetState.balances.USDT || 0;
+    const coinAvail = cabinetState.balances[sym] || 0;
+
+    if (currentTradeSide === "buy") {
+      if (availEl) availEl.textContent = `${formatCoinAmount(usdtAvail, "USDT")} USDT`;
+      if (labelEl) labelEl.textContent = "Сума в USDT";
+      if (submitBtn) submitBtn.textContent = `Купити ${sym}`;
+    } else {
+      if (availEl) availEl.textContent = `${formatCoinAmount(coinAvail, sym)} ${sym}`;
+      if (labelEl) labelEl.textContent = `Кількість ${sym}`;
+      if (submitBtn) submitBtn.textContent = `Продати ${sym}`;
+    }
+
+    const rawVal = Math.max(0, parseFloat(inputEl ? inputEl.value : "0") || 0);
+    const feeRate = 0.001;
+    if (currentTradeSide === "buy") {
+      const feeUsd = rawVal * feeRate;
+      const gotCoins = rawVal > 0 ? ((rawVal - feeUsd) / coin.price) : 0;
+      if (receiveEl) receiveEl.textContent = `${formatCoinAmount(gotCoins, sym)} ${sym}`;
+      if (fiatEl) fiatEl.textContent = formatUsd(rawVal);
+      if (feeEl) feeEl.textContent = formatUsd(feeUsd);
+    } else {
+      const grossUsd = rawVal * coin.price;
+      const feeUsd = grossUsd * feeRate;
+      const gotUsd = Math.max(0, grossUsd - feeUsd);
+      if (receiveEl) receiveEl.textContent = `${formatCoinAmount(gotUsd, "USDT")} USDT`;
+      if (fiatEl) fiatEl.textContent = formatUsd(gotUsd);
+      if (feeEl) feeEl.textContent = formatUsd(feeUsd);
+    }
+  }
+
+  function renderAvatarPicker() {
+    const emojiGrid = document.getElementById("avatar-emoji-grid");
+    if (!emojiGrid || !cabinetState) return;
+    const currentEmoji = cabinetState.user.avatarEmoji || "";
+    emojiGrid.innerHTML = AVATAR_EMOJIS.map((em) => `
+      <button type="button" class="avatar-emoji-btn ${currentEmoji === em ? "is-active" : ""}" data-pick-emoji="${em}">${em}</button>
+    `).join("");
+    emojiGrid.querySelectorAll("[data-pick-emoji]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!cabinetState || !cabinetState.user) return;
+        cabinetState.user.avatarEmoji = btn.getAttribute("data-pick-emoji");
+        delete cabinetState.user.avatarDataUrl;
+        saveCabinetState(cabinetState);
+        syncHeaderAuthUI();
+        renderCabinet();
+      });
+    });
+  }
+
+  function renderCabinet() {
+    if (!cabinetModal || !cabinetState) return;
+    const { user, balances, tradesCount, history } = cabinetState;
+    const { totalUsd, items } = getPortfolioMetrics();
+
+    const avatarEl = document.getElementById("cabinet-avatar");
+    const avatarImg = document.getElementById("cabinet-avatar-img");
+    const resetPhotoLink = document.getElementById("cabinet-reset-photo-link");
+    const nameEl = document.getElementById("cabinet-user-name");
+    const emailEl = document.getElementById("cabinet-user-email");
+    const addrEl = document.getElementById("cabinet-wallet-addr");
+    const totalEl = document.getElementById("cabinet-total-usd");
+    const countEl = document.getElementById("cabinet-asset-count");
+    const allocBar = document.getElementById("cabinet-alloc-bar");
+    const assetsList = document.getElementById("cabinet-assets-list");
+    const achGrid = document.getElementById("cabinet-achievements-grid");
+    const histList = document.getElementById("cabinet-history-list");
+
+    const initials = (user.name || "ZC").slice(0, 2).toUpperCase();
+    if (avatarEl) {
+      avatarEl.textContent = user.avatarEmoji || initials;
+      avatarEl.style.fontSize = user.avatarEmoji ? "26px" : "18px";
+    }
+    if (avatarImg && avatarEl) {
+      if (user.avatarDataUrl) {
+        avatarImg.src = user.avatarDataUrl;
+        avatarImg.hidden = false;
+        avatarEl.hidden = true;
+        if (resetPhotoLink) resetPhotoLink.hidden = false;
+      } else {
+        avatarImg.hidden = true;
+        avatarEl.hidden = false;
+        if (resetPhotoLink) resetPhotoLink.hidden = !user.avatarEmoji;
+      }
+    }
+    renderAvatarPicker();
+    renderCustomDropdowns();
+    if (nameEl) nameEl.textContent = user.name;
+    if (emailEl) emailEl.textContent = user.email;
+    if (addrEl) addrEl.textContent = user.address;
+    if (totalEl) totalEl.textContent = formatUsd(totalUsd);
+    const heldCount = items.filter((i) => i.amount > 0.000001).length;
+    if (countEl) countEl.textContent = `${heldCount} актив${heldCount === 1 ? "" : heldCount < 5 ? "и" : "ів"}`;
+
+    if (allocBar) {
+      const heldItems = items.filter((i) => i.usd > 0.01);
+      allocBar.innerHTML = heldItems.map((item) => {
+        const pct = totalUsd > 0 ? Math.max(3, (item.usd / totalUsd) * 100) : 100;
+        return `<div class="alloc-seg" style="width:${pct.toFixed(1)}%;background:${item.color}" title="${item.sym}"></div>`;
+      }).join("");
+    }
+
+    if (assetsList) {
+      assetsList.innerHTML = items.map((item) => {
+        const actionBtn = item.sym === "USDT"
+          ? `<button type="button" class="asset-trade-mini" data-quick-coin="BTC">Купити BTC</button>`
+          : `<button type="button" class="asset-trade-mini" data-quick-coin="${item.sym}">Торгувати</button>`;
+        return `
+          <div class="cabinet-asset-row">
+            <div class="asset-left">
+              <span class="asset-badge" style="background:${item.color}">${item.sym}</span>
+              <div><strong>${item.sym}</strong><span>${item.name}</span></div>
+            </div>
+            <div class="asset-right">
+              <div class="asset-amounts">
+                <strong>${formatCoinAmount(item.amount, item.sym)} ${item.sym}</strong>
+                <span>${formatUsd(item.usd)}</span>
+              </div>
+              ${actionBtn}
+            </div>
+          </div>`;
+      }).join("");
+
+      assetsList.querySelectorAll("[data-quick-coin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const coinSym = btn.getAttribute("data-quick-coin");
+          if (MARKET_COINS[coinSym]) selectedTradePair = coinSym;
+          renderCustomDropdowns();
+          switchCabinetTab("trade");
+          updateTradePreview();
+        });
+      });
+    }
+
+    if (achGrid) {
+      const uniqueNonZeroCoins = Object.keys(balances).filter((k) => (balances[k] || 0) > 0.000001).length;
+      const achievements = [
+        { icon: "★", title: "Перший крок", desc: "Реєстрація на ZeroCoin", unlocked: true },
+        { icon: "⚡", title: "Перша угода", desc: "Виконайте хоча б 1 ордер", unlocked: (tradesCount || 0) >= 1 },
+        { icon: "◈", title: "Крипто-портфель", desc: "Майте 3+ різних активи", unlocked: uniqueNonZeroCoins >= 3 },
+        { icon: "♛", title: "Кит платформи", desc: "Баланс понад $12,000", unlocked: totalUsd >= 12000 }
+      ];
+      achGrid.innerHTML = achievements.map((a) => `
+        <div class="ach-card ${a.unlocked ? "is-unlocked" : ""}">
+          <span class="ach-icon">${a.icon}</span>
+          <div class="ach-info">
+            <strong>${a.title}</strong>
+            <span>${a.desc}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if (histList) {
+      histList.innerHTML = (history || []).slice(0, 8).map((h) => `
+        <div class="history-row">
+          <div><strong>${h.title}</strong><br><span>${h.time}</span></div>
+          <strong>${h.amount}</strong>
+        </div>
+      `).join("");
+    }
+
+    updateTradePreview();
+  }
+
+  function openCabinetModal(tabName, preselectCoin) {
+    if (!cabinetModal) return;
+    if (!cabinetState) {
+      openAuthModal("register");
+      return;
+    }
+    if (preselectCoin && MARKET_COINS[preselectCoin]) {
+      selectedTradePair = preselectCoin;
+    }
+    closeAllCustomDropdowns();
+    const avatarDrawer = document.getElementById("avatar-picker-drawer");
+    if (avatarDrawer) avatarDrawer.hidden = true;
+    const fb = document.getElementById("trade-feedback");
+    if (fb) fb.hidden = true;
+    const promoFb = document.getElementById("promo-feedback");
+    if (promoFb) promoFb.hidden = true;
+    renderCabinet();
+    switchCabinetTab(tabName || "wallet");
+    openSimpleModal(cabinetModal);
+  }
+
+  function setupCustomDropdown(wrapperId, btnId, menuId) {
+    const wrapper = document.getElementById(wrapperId);
+    const btn = document.getElementById(btnId);
+    const menu = document.getElementById(menuId);
+    if (!wrapper || !btn || !menu) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      closeAllCustomDropdowns();
+      if (willOpen) {
+        wrapper.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        menu.hidden = false;
+      }
+    });
+  }
+
+  setupCustomDropdown("currency-dropdown", "currency-dropdown-btn", "currency-dropdown-menu");
+  setupCustomDropdown("pair-dropdown", "pair-dropdown-btn", "pair-dropdown-menu");
+  document.addEventListener("click", closeAllCustomDropdowns);
+
+  syncHeaderAuthUI();
+
+  if (cabinetModal) {
+    cabinetModal.querySelectorAll("[data-cabinet-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchCabinetTab(btn.getAttribute("data-cabinet-tab"));
+        updateTradePreview();
+      });
+    });
+
+    const quickTradeCta = document.getElementById("cabinet-quick-trade-cta");
+    if (quickTradeCta) {
+      quickTradeCta.addEventListener("click", () => {
+        switchCabinetTab("trade");
+        updateTradePreview();
+      });
+    }
+
+    const bonusBtn = document.getElementById("cabinet-bonus-btn");
+    if (bonusBtn) {
+      bonusBtn.addEventListener("click", () => {
+        if (!cabinetState) return;
+        cabinetState.balances.USDT = (cabinetState.balances.USDT || 0) + 1000;
+        const nowTime = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+        cabinetState.history.unshift({
+          title: "Бонусне поповнення",
+          amount: "+1,000.00 USDT",
+          time: nowTime
+        });
+        saveCabinetState(cabinetState);
+        renderCabinet();
+        bonusBtn.textContent = "+1,000 USDT додано ✓";
+        setTimeout(() => {
+          bonusBtn.textContent = "+1,000 USDT Бонус";
+        }, 1400);
+      });
+    }
+
+    const logoutBtn = document.getElementById("cabinet-logout-btn");
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        cabinetState = null;
+        saveCabinetState(null);
+        syncHeaderAuthUI();
+        closeSimpleModal(cabinetModal);
+      });
+    }
+
+    function bindCopyButton(btnId, textToCopy, defaultLabel) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).catch(() => {});
+        }
+        btn.textContent = "Скопійовано ✓";
+        setTimeout(() => {
+          btn.textContent = defaultLabel;
+        }, 1500);
+      });
+    }
+    bindCopyButton("cabinet-copy-addr", "ZC-0x7F4A89B2C10D9E2C", "Копіювати");
+    bindCopyButton("cabinet-copy-ref", "ZEROCOIN-VIP", "Скопіювати");
+    bindCopyButton("cabinet-copy-api", "zc_live_98F4B2D1E0C4A71C", "Скопіювати");
+
+    // Custom Avatar Picker Drawer & Photo Upload (resized cleanly to 160x160 JPEG)
+    const avatarBtn = document.getElementById("cabinet-avatar-btn");
+    const openAvatarPickerLink = document.getElementById("cabinet-open-avatar-picker");
+    const avatarDrawer = document.getElementById("avatar-picker-drawer");
+    const closeAvatarPickerBtn = document.getElementById("avatar-picker-close");
+    const uploadPhotoLink = document.getElementById("cabinet-upload-photo-link");
+    const resetPhotoLink = document.getElementById("cabinet-reset-photo-link");
+    const avatarInput = document.getElementById("cabinet-avatar-input");
+
+    [avatarBtn, openAvatarPickerLink].forEach((trigger) => {
+      if (trigger && avatarDrawer) {
+        trigger.addEventListener("click", () => {
+          avatarDrawer.hidden = !avatarDrawer.hidden;
+        });
+      }
+    });
+
+    if (closeAvatarPickerBtn && avatarDrawer) {
+      closeAvatarPickerBtn.addEventListener("click", () => {
+        avatarDrawer.hidden = true;
+      });
+    }
+
+    if (uploadPhotoLink && avatarInput) {
+      uploadPhotoLink.addEventListener("click", () => avatarInput.click());
+    }
+
+    if (resetPhotoLink) {
+      resetPhotoLink.addEventListener("click", () => {
+        if (!cabinetState || !cabinetState.user) return;
+        delete cabinetState.user.avatarDataUrl;
+        delete cabinetState.user.avatarEmoji;
+        saveCabinetState(cabinetState);
+        syncHeaderAuthUI();
+        renderCabinet();
+      });
+    }
+
+    if (avatarInput) {
+      avatarInput.addEventListener("change", () => {
+        const file = avatarInput.files && avatarInput.files[0];
+        if (!file || !cabinetState || !cabinetState.user) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 160;
+            const c = document.createElement("canvas");
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            cabinetState.user.avatarDataUrl = c.toDataURL("image/jpeg", 0.82);
+            delete cabinetState.user.avatarEmoji;
+            saveCabinetState(cabinetState);
+            syncHeaderAuthUI();
+            renderCabinet();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        avatarInput.value = "";
+      });
+    }
+
+    // Quick Pair Chips & Chart Timeframe Buttons
+    cabinetModal.querySelectorAll("[data-quick-pair]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const sym = chip.getAttribute("data-quick-pair");
+        if (MARKET_COINS[sym]) {
+          selectedTradePair = sym;
+          renderCustomDropdowns();
+          updateTradePreview();
+        }
+      });
+    });
+
+    cabinetModal.querySelectorAll("[data-tf]").forEach((tfBtn) => {
+      tfBtn.addEventListener("click", () => {
+        currentChartTf = tfBtn.getAttribute("data-tf") || "1d";
+        cabinetModal.querySelectorAll("[data-tf]").forEach((b) => {
+          b.classList.toggle("is-active", b === tfBtn);
+        });
+        updateTradePreview();
+      });
+    });
+
+    // Promo Code Redemption
+    const promoForm = document.getElementById("promo-redeem-form");
+    const promoInput = document.getElementById("promo-code-input");
+    const promoFeedback = document.getElementById("promo-feedback");
+    if (promoForm && promoInput && promoFeedback) {
+      promoForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!cabinetState) return;
+        const code = promoInput.value.trim().toUpperCase();
+        const validCodes = ["START500", "ZEROCOIN-VIP"];
+        cabinetState.redeemedCodes = cabinetState.redeemedCodes || [];
+
+        if (!validCodes.includes(code)) {
+          promoFeedback.textContent = "Промокод не знайдено. Спробуйте ZEROCOIN-VIP або START500.";
+          promoFeedback.classList.add("is-error");
+          promoFeedback.hidden = false;
+          return;
+        }
+        if (cabinetState.redeemedCodes.includes(code)) {
+          promoFeedback.textContent = `Промокод ${code} вже активовано для цього акаунта.`;
+          promoFeedback.classList.add("is-error");
+          promoFeedback.hidden = false;
+          return;
+        }
+
+        cabinetState.redeemedCodes.push(code);
+        cabinetState.balances.USDT = (cabinetState.balances.USDT || 0) + 500;
+        const nowTime = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+        cabinetState.history.unshift({
+          title: `Промокод ${code}`,
+          amount: "+500.00 USDT",
+          time: nowTime
+        });
+        saveCabinetState(cabinetState);
+        renderCabinet();
+        promoInput.value = "";
+        promoFeedback.textContent = `✓ Промокод ${code} активовано: нараховано +500 USDT!`;
+        promoFeedback.classList.remove("is-error");
+        promoFeedback.hidden = false;
+      });
+    }
+
+    cabinetModal.querySelectorAll("[data-trade-side]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentTradeSide = btn.getAttribute("data-trade-side") === "sell" ? "sell" : "buy";
+        cabinetModal.querySelectorAll("[data-trade-side]").forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+        });
+        const inputEl = document.getElementById("trade-amount-input");
+        if (inputEl && cabinetState) {
+          const sym = selectedTradePair || "BTC";
+          inputEl.value = currentTradeSide === "buy" ? "500" : formatCoinAmount((cabinetState.balances[sym] || 0) * 0.5, sym);
+        }
+        updateTradePreview();
+      });
+    });
+
+    const tradeAmountInput = document.getElementById("trade-amount-input");
+    if (tradeAmountInput) {
+      tradeAmountInput.addEventListener("input", updateTradePreview);
+    }
+
+    cabinetModal.querySelectorAll("[data-trade-pct]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!cabinetState || !tradeAmountInput) return;
+        const pct = parseFloat(btn.getAttribute("data-trade-pct")) || 0;
+        const sym = selectedTradePair || "BTC";
+        if (currentTradeSide === "buy") {
+          const avail = cabinetState.balances.USDT || 0;
+          tradeAmountInput.value = (avail * pct).toFixed(2);
+        } else {
+          const avail = cabinetState.balances[sym] || 0;
+          tradeAmountInput.value = formatCoinAmount(avail * pct, sym);
+        }
+        updateTradePreview();
+      });
+    });
+
+    const tradeForm = document.getElementById("trade-order-form");
+    const tradeFeedback = document.getElementById("trade-feedback");
+    if (tradeForm) {
+      tradeForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!cabinetState || !tradeAmountInput) return;
+        const sym = selectedTradePair || "BTC";
+        const coin = MARKET_COINS[sym];
+        const rawVal = parseFloat(tradeAmountInput.value) || 0;
+        const nowTime = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+
+        function showFeedback(msg, isError) {
+          if (!tradeFeedback) return;
+          tradeFeedback.textContent = msg;
+          tradeFeedback.classList.toggle("is-error", !!isError);
+          tradeFeedback.hidden = false;
+        }
+
+        if (rawVal <= 0) {
+          showFeedback("Введіть коректну суму для угоди.", true);
+          return;
+        }
+
+        const feeRate = 0.001;
+        if (currentTradeSide === "buy") {
+          const usdtBal = cabinetState.balances.USDT || 0;
+          if (rawVal > usdtBal + 0.0001) {
+            showFeedback("Недостатньо USDT на балансі. Натисніть «+1,000 USDT Бонус»!", true);
+            return;
+          }
+          const received = (rawVal * (1 - feeRate)) / coin.price;
+          cabinetState.balances.USDT = Math.max(0, usdtBal - rawVal);
+          cabinetState.balances[sym] = (cabinetState.balances[sym] || 0) + received;
+          cabinetState.tradesCount = (cabinetState.tradesCount || 0) + 1;
+          cabinetState.history.unshift({
+            title: `Купівля ${sym} / USDT`,
+            amount: `+${formatCoinAmount(received, sym)} ${sym}`,
+            time: nowTime
+          });
+          showFeedback(`✓ Ордер виконано за 1.8 мс: куплено ${formatCoinAmount(received, sym)} ${sym}!`, false);
+        } else {
+          const coinBal = cabinetState.balances[sym] || 0;
+          if (rawVal > coinBal + 1e-8) {
+            showFeedback(`Недостатньо ${sym} для продажу.`, true);
+            return;
+          }
+          const receivedUsd = rawVal * coin.price * (1 - feeRate);
+          cabinetState.balances[sym] = Math.max(0, coinBal - rawVal);
+          cabinetState.balances.USDT = (cabinetState.balances.USDT || 0) + receivedUsd;
+          cabinetState.tradesCount = (cabinetState.tradesCount || 0) + 1;
+          cabinetState.history.unshift({
+            title: `Продаж ${sym} / USDT`,
+            amount: `+${formatUsd(receivedUsd)}`,
+            time: nowTime
+          });
+          showFeedback(`✓ Ордер виконано за 1.8 мс: отримано ${formatUsd(receivedUsd)}!`, false);
+        }
+
+        saveCabinetState(cabinetState);
+        renderCabinet();
+      });
+    }
+  }
+
   if (authModal) {
     document.querySelectorAll("[data-auth-modal]").forEach((trigger) => {
       trigger.addEventListener("click", (e) => {
         e.preventDefault();
-        const mode = trigger.getAttribute("data-auth-modal") || "register";
         toggleMobileMenu(false);
+        if (cabinetState && cabinetState.user) {
+          openCabinetModal("wallet");
+          return;
+        }
+        const mode = trigger.getAttribute("data-auth-modal") || "register";
         openAuthModal(mode);
       });
     });
@@ -187,6 +986,10 @@ document.addEventListener("DOMContentLoaded", function () {
     if (heroRegisterForm) {
       heroRegisterForm.addEventListener("submit", (e) => {
         e.preventDefault();
+        if (cabinetState && cabinetState.user) {
+          openCabinetModal("trade");
+          return;
+        }
         const emailVal = heroEmailInput ? heroEmailInput.value.trim() : "";
         openAuthModal("register", emailVal);
       });
@@ -206,8 +1009,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (authDoneBtn) {
       authDoneBtn.addEventListener("click", () => {
         closeAuthModal();
-        const marketsEl = document.getElementById("markets");
-        if (marketsEl) marketsEl.scrollIntoView({ behavior: "smooth" });
+        const targetCoin = pendingTradeSymbol;
+        pendingTradeSymbol = null;
+        openCabinetModal("trade", targetCoin);
       });
     }
 
@@ -260,6 +1064,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 1250));
 
         authTimers.push(setTimeout(() => {
+          if (!cabinetState || isRegister) {
+            cabinetState = createInitialAccount(nickname, email);
+          } else {
+            cabinetState.user.name = nickname;
+            cabinetState.user.email = email || cabinetState.user.email;
+          }
+          saveCabinetState(cabinetState);
+          syncHeaderAuthUI();
+
           if (authSuccessTitle) {
             authSuccessTitle.textContent = isRegister
               ? `Вітаємо, ${nickname}!`
@@ -267,20 +1080,27 @@ document.addEventListener("DOMContentLoaded", function () {
           }
           if (authSuccessText) {
             authSuccessText.textContent = isRegister
-              ? `Акаунт ${email} успішно зареєстровано та захищено. Можете починати торгівлю!`
+              ? `Акаунт ${email} створено, а на демо-гаманець нараховано $10,000 у стартових активах. Можете починати торгівлю!`
               : `Ви успішно увійшли в акаунт ${email}.`;
           }
           showAuthView("success");
-
-          const headerRegBtn = document.querySelector(".btn-header-register");
-          if (headerRegBtn) {
-            headerRegBtn.textContent = `${nickname} ✓`;
-            headerRegBtn.classList.add("btn-header-registered");
-          }
         }, 1650));
       });
     }
   }
+
+  // Click any coin row in Popular Markets to open Quick Trade for that coin
+  document.querySelectorAll(".markets-table tbody tr[data-symbol]").forEach((row) => {
+    row.addEventListener("click", () => {
+      const sym = (row.getAttribute("data-symbol") || "BTC").toUpperCase();
+      if (cabinetState && cabinetState.user) {
+        openCabinetModal("trade", sym);
+      } else {
+        pendingTradeSymbol = sym;
+        openAuthModal("register");
+      }
+    });
+  });
 
   // --- 2b. Expandable Markets + News & Security Modals ---
   const marketToggleLinks = document.querySelectorAll("[data-toggle-markets]");
@@ -331,8 +1151,39 @@ document.addEventListener("DOMContentLoaded", function () {
   const newsModal = document.getElementById("news-modal");
   const securityModal = document.getElementById("security-modal");
 
+  function applyNewsFilter(cat) {
+    if (!newsModal) return;
+    newsModal.querySelectorAll("[data-news-filter]").forEach((pill) => {
+      pill.classList.toggle("is-active", pill.getAttribute("data-news-filter") === cat);
+    });
+    newsModal.querySelectorAll(".info-news-item").forEach((card) => {
+      const cardCat = card.getAttribute("data-news-cat");
+      card.hidden = cat !== "all" && cardCat !== cat;
+    });
+  }
+
+  if (newsModal) {
+    newsModal.querySelectorAll("[data-news-filter]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        applyNewsFilter(pill.getAttribute("data-news-filter") || "all");
+      });
+    });
+
+    newsModal.querySelectorAll("[data-toggle-news-extra]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = btn.closest(".info-news-item");
+        const extra = card ? card.querySelector(".news-extra") : null;
+        if (!extra) return;
+        const willOpen = extra.hidden;
+        extra.hidden = !willOpen;
+        btn.textContent = willOpen ? "Згорнути ↑" : "Детальніше ↓";
+      });
+    });
+  }
+
   function openNewsModal(highlightIdx) {
     if (!newsModal) return;
+    applyNewsFilter("all");
     newsModal.querySelectorAll(".info-news-item").forEach((card) => {
       card.classList.remove("is-highlighted");
     });
@@ -374,7 +1225,11 @@ document.addEventListener("DOMContentLoaded", function () {
   if (securityRegisterBtn) {
     securityRegisterBtn.addEventListener("click", () => {
       closeSimpleModal(securityModal);
-      openAuthModal("register");
+      if (cabinetState && cabinetState.user) {
+        openCabinetModal("wallet");
+      } else {
+        openAuthModal("register");
+      }
     });
   }
 
@@ -385,7 +1240,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  [newsModal, securityModal].forEach((modalEl) => {
+  [newsModal, securityModal, cabinetModal].forEach((modalEl) => {
     if (!modalEl) return;
     modalEl.addEventListener("click", (e) => {
       if (e.target === modalEl) closeSimpleModal(modalEl);
@@ -394,7 +1249,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    [newsModal, securityModal].forEach((modalEl) => {
+    [newsModal, securityModal, cabinetModal].forEach((modalEl) => {
       if (modalEl && modalEl.classList.contains("is-open")) {
         closeSimpleModal(modalEl);
       }
@@ -696,7 +1551,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       const particleColor = isLight ? "rgba(37, 99, 235, " : "rgba(96, 165, 250, ";
-      const lineColor = isLight ? "rgba(37, 99, 235, 0.05)" : "rgba(49, 109, 239, 0.08)";
+      const lineColor = isLight ? "rgba(37, 99, 235, 0.16)" : "rgba(49, 109, 239, 0.08)";
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
