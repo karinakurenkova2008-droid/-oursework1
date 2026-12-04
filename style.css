@@ -330,7 +330,7 @@ img, svg {
 }
 
 [data-theme="light"] .ambient-canvas {
-  opacity: 0.35;
+  opacity: 0.38;
   z-index: -1;
 }
 
@@ -344,7 +344,7 @@ img, svg {
 }
 
 [data-theme="light"] .bg-glows-wrap {
-  z-index: -2;
+  display: none !important;
 }
 
 .bg-glow {
@@ -1263,11 +1263,11 @@ img, svg {
   display: none !important;
 }
 
-/* Light theme — soft blue surface behind dark 3D art + gentler contrast */
+/* Light theme — pure crisp white cards behind light 3D illustrations (no blue cloudy tint) */
 [data-theme="light"] .about-card,
 [data-theme="light"] .security-box,
 [data-theme="light"] .cta-card {
-  background: linear-gradient(125deg, #ffffff 0%, #f2f7ff 48%, #dbeafe 100%) !important;
+  background: #ffffff !important;
 }
 
 [data-theme="light"] .stat-item .icon-box,
@@ -1285,13 +1285,6 @@ img, svg {
 [data-theme="light"] .feature-item .icon-box img {
   width: 42px;
   height: 42px;
-}
-
-@media (max-width: 1024px) {
-  [data-theme="light"] .about-card,
-  [data-theme="light"] .cta-card {
-    background: linear-gradient(180deg, #ffffff 0%, #f2f7ff 52%, #dbeafe 100%) !important;
-  }
 }
 
 [data-theme="light"] .phone-img {
@@ -2552,11 +2545,54 @@ img, svg {
   z-index: auto !important;
 }
 
-[data-theme="light"] .has-light-art .lock-aura,
-[data-theme="light"] .has-light-art .lock-pulse-ring,
 [data-theme="light"] .lock-aura,
 [data-theme="light"] .lock-pulse-ring {
   display: none !important;
+}
+
+/* Light theme — clean soft floor shadows directly beneath 3D bases (no blotches, no grids/rings) */
+[data-theme="light"] .hero-visual::after {
+  content: '';
+  position: absolute;
+  bottom: 4%;
+  left: 52%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.16) 0%, rgba(15, 23, 42, 0.06) 45%, transparent 75%);
+  filter: blur(8px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-theme="light"] .lock-wrapper::after {
+  content: '';
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.16) 0%, rgba(15, 23, 42, 0.05) 50%, transparent 78%);
+  filter: blur(7px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-theme="light"] .globe-system::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  right: 8%;
+  width: 76%;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.15) 0%, rgba(15, 23, 42, 0.05) 50%, transparent 78%);
+  filter: blur(7px);
+  pointer-events: none;
+  z-index: 1;
 }
 
 [data-theme="light"] .lock-img.is-light-png,
@@ -2577,7 +2613,7 @@ img, svg {
 
 [data-theme="light"] img.is-light-png {
   mix-blend-mode: normal;
-  filter: drop-shadow(0 16px 32px rgba(37, 99, 235, 0.14)) drop-shadow(0 4px 10px rgba(15, 23, 42, 0.05)) !important;
+  filter: none !important;
 }
 
 [data-theme="light"] .hero-visual:hover .laptop-img.is-light-art {
@@ -2585,7 +2621,7 @@ img, svg {
 }
 
 [data-theme="light"] .hero-visual:hover .laptop-img.is-light-png {
-  filter: drop-shadow(0 22px 40px rgba(37, 99, 235, 0.2)) !important;
+  filter: none !important;
 }
 
 [data-theme="light"] .globe-img {
@@ -2783,15 +2819,7 @@ img, svg {
 }
 
 [data-theme="light"] .cosmic-radar-sweep {
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    rgba(37, 99, 235, 0.0) 0deg,
-    rgba(37, 99, 235, 0.10) 20deg,
-    rgba(37, 99, 235, 0.06) 35deg,
-    transparent 55deg,
-    transparent 360deg
-  );
+  display: none !important;
 }
 
 /* Wide orbit tracks spanning the full block */
