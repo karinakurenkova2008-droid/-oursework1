@@ -1758,13 +1758,14 @@ img, svg {
   100% { transform: scale(1.15); opacity: 0.85; }
 }
 
-/* Bigger, More Impactful Security Lock */
+/* Bigger, More Impactful Security Lock (matched size across Dark & Light themes) */
 .lock-img {
   position: relative;
   z-index: 3;
   width: 100%;
   height: auto;
-  max-height: 270px;
+  max-height: 285px;
+  scale: 1.22;
   object-fit: contain;
   margin: 0;
   filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 22px rgba(49, 109, 239, 0.45));
@@ -2593,12 +2594,6 @@ img, svg {
   filter: blur(7px);
   pointer-events: none;
   z-index: 1;
-}
-
-[data-theme="light"] .lock-img.is-light-png,
-[data-theme="light"] .lock-img.is-light-art {
-  scale: 1.22;
-  max-height: 285px;
 }
 
 [data-theme="light"] .globe-img.is-light-png {
