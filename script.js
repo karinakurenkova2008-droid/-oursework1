@@ -408,7 +408,224 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("scroll", animateCounters, { passive: true });
   animateCounters();
 
-  // --- 4. Ambient Canvas Starfield / Particle Constellations ---
+  // --- 4. Interactive How-To-Buy Steps & Ecosystem Horizontal Scroll ---
+  const flowSteps = document.querySelectorAll(".flow-step[data-step]");
+  const stepDetailBadge = document.getElementById("step-detail-badge");
+  const stepDetailText = document.getElementById("step-detail-text");
+  const stepDetailAction = document.getElementById("step-detail-action");
+
+  const stepDetails = {
+    "1": {
+      badge: "Крок 01",
+      text: "Натисніть «Зареєструватися», вкажіть електронну пошту й підтвердіть профіль за 1 хвилину.",
+      label: "Почати зараз →",
+      href: "#register",
+      modal: "register"
+    },
+    "2": {
+      badge: "Крок 02",
+      text: "Поповнюйте баланс банківською карткою, через P2P без комісій або переказом з іншого гаманця.",
+      label: "Створити гаманець →",
+      href: "#register",
+      modal: "register"
+    },
+    "3": {
+      badge: "Крок 03",
+      text: "Обирайте потрібну торгову пару серед 350+ активів та купуйте криптовалюту в один клік.",
+      label: "Перейти до ринків →",
+      href: "#markets",
+      modal: null
+    },
+    "4": {
+      badge: "Крок 04",
+      text: "Тримайте активи під захистом 24/7, торгуйте на споті чи ф’ючерсах та отримуйте пасивний дохід.",
+      label: "Огляд сервісів →",
+      href: "#ecosystem",
+      modal: null
+    }
+  };
+
+  if (flowSteps.length && stepDetailBadge && stepDetailText && stepDetailAction) {
+    flowSteps[0].classList.add("is-active");
+
+    flowSteps.forEach((stepEl) => {
+      stepEl.addEventListener("click", () => {
+        const key = stepEl.getAttribute("data-step");
+        const info = stepDetails[key];
+        if (!info) return;
+
+        flowSteps.forEach((s) => s.classList.remove("is-active"));
+        stepEl.classList.add("is-active");
+
+        stepDetailBadge.textContent = info.badge;
+        stepDetailText.textContent = info.text;
+        stepDetailAction.textContent = info.label;
+        stepDetailAction.setAttribute("href", info.href);
+
+        if (info.modal) {
+          stepDetailAction.setAttribute("data-step-modal", info.modal);
+        } else {
+          stepDetailAction.removeAttribute("data-step-modal");
+        }
+      });
+    });
+
+    stepDetailAction.addEventListener("click", (e) => {
+      const modalMode = stepDetailAction.getAttribute("data-step-modal");
+      if (modalMode) {
+        e.preventDefault();
+        openAuthModal(modalMode);
+        return;
+      }
+      const targetId = stepDetailAction.getAttribute("href");
+      if (targetId && targetId.startsWith("#")) {
+        const targetEl = document.querySelector(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          targetEl.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    });
+  }
+
+  const ecoTrack = document.getElementById("eco-scroll-track");
+  const ecoPrev = document.getElementById("eco-prev");
+  const ecoNext = document.getElementById("eco-next");
+
+  if (ecoTrack && ecoPrev && ecoNext) {
+    ecoPrev.addEventListener("click", () => {
+      ecoTrack.scrollBy({ left: -340, behavior: "smooth" });
+    });
+    ecoNext.addEventListener("click", () => {
+      ecoTrack.scrollBy({ left: 340, behavior: "smooth" });
+    });
+  }
+
+  // --- 4b. Trader Reviews Slider ---
+  const reviewsSlider = document.getElementById("reviews-slider");
+  const reviewsTrack = document.getElementById("reviews-track");
+  const reviewsPrev = document.getElementById("reviews-prev");
+  const reviewsNext = document.getElementById("reviews-next");
+  const reviewsDots = document.getElementById("reviews-dots");
+
+  if (reviewsSlider && reviewsTrack && reviewsDots) {
+    const reviewCards = Array.from(reviewsTrack.querySelectorAll(".review-card"));
+    let currentSlide = 0;
+    let autoplayTimer = null;
+    let touchStartX = 0;
+
+    function getVisibleCount() {
+      if (window.innerWidth <= 680) return 1;
+      if (window.innerWidth <= 1024) return 2;
+      return 3;
+    }
+
+    function getMaxSlide() {
+      return Math.max(0, reviewCards.length - getVisibleCount());
+    }
+
+    function buildDots() {
+      const totalPositions = getMaxSlide() + 1;
+      reviewsDots.innerHTML = "";
+      for (let i = 0; i < totalPositions; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "review-dot" + (i === currentSlide ? " is-active" : "");
+        dot.setAttribute("aria-label", `Слайд ${i + 1}`);
+        dot.addEventListener("click", () => {
+          goToSlide(i);
+          restartAutoplay();
+        });
+        reviewsDots.appendChild(dot);
+      }
+    }
+
+    function updateSliderPosition() {
+      if (!reviewCards.length) return;
+      const maxSlide = getMaxSlide();
+      if (currentSlide > maxSlide) currentSlide = maxSlide;
+
+      const cardWidth = reviewCards[0].getBoundingClientRect().width;
+      const gap = parseFloat(getComputedStyle(reviewsTrack).gap) || 20;
+      const offset = currentSlide * (cardWidth + gap);
+      reviewsTrack.style.transform = `translateX(-${offset}px)`;
+
+      reviewsDots.querySelectorAll(".review-dot").forEach((dot, idx) => {
+        dot.classList.toggle("is-active", idx === currentSlide);
+      });
+    }
+
+    function goToSlide(index) {
+      const maxSlide = getMaxSlide();
+      if (index < 0) {
+        currentSlide = maxSlide;
+      } else if (index > maxSlide) {
+        currentSlide = 0;
+      } else {
+        currentSlide = index;
+      }
+      updateSliderPosition();
+    }
+
+    function startAutoplay() {
+      stopAutoplay();
+      autoplayTimer = setInterval(() => {
+        goToSlide(currentSlide + 1);
+      }, 5000);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer) {
+        clearInterval(autoplayTimer);
+        autoplayTimer = null;
+      }
+    }
+
+    function restartAutoplay() {
+      startAutoplay();
+    }
+
+    if (reviewsPrev) {
+      reviewsPrev.addEventListener("click", () => {
+        goToSlide(currentSlide - 1);
+        restartAutoplay();
+      });
+    }
+
+    if (reviewsNext) {
+      reviewsNext.addEventListener("click", () => {
+        goToSlide(currentSlide + 1);
+        restartAutoplay();
+      });
+    }
+
+    reviewsSlider.addEventListener("mouseenter", stopAutoplay);
+    reviewsSlider.addEventListener("mouseleave", startAutoplay);
+
+    reviewsSlider.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+      stopAutoplay();
+    }, { passive: true });
+
+    reviewsSlider.addEventListener("touchend", (e) => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 40) {
+        goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+      }
+      startAutoplay();
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      buildDots();
+      updateSliderPosition();
+    }, { passive: true });
+
+    buildDots();
+    updateSliderPosition();
+    startAutoplay();
+  }
+
+  // --- 5. Ambient Canvas Starfield / Particle Constellations ---
   const canvas = document.getElementById("ambient-particles");
   if (canvas) {
     const ctx = canvas.getContext("2d");
@@ -477,13 +694,25 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// --- 5. Scroll Progress Indicator ---
+// --- 6. Scroll Progress Indicator & Floating Scroll-to-Top ---
+const scrollTopBtn = document.getElementById("scroll-top-btn");
+
 function updateScrollProgress() {
   const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
   const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
   const progress = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
 
   document.documentElement.style.setProperty("--scroll-progress", progress.toFixed(4));
+
+  if (scrollTopBtn) {
+    scrollTopBtn.classList.toggle("is-visible", scrollTop > 380);
+  }
+}
+
+if (scrollTopBtn) {
+  scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 window.addEventListener("scroll", updateScrollProgress, { passive: true });

@@ -134,6 +134,7 @@
         </div>
       </div>
     </div>
+    <div class="scroll-progress-bar" aria-hidden="true"></div>
   </header>
 
   <main>
@@ -228,7 +229,6 @@
 
           <div class="about-art">
             <div class="phone-wrapper">
-              <img src="images/efa%202.png" alt="" class="phone-glow">
               <img src="images/Phone.png" alt="Phone" class="phone-img">
             </div>
           </div>
@@ -457,6 +457,190 @@
               </div>
             </div>
           </div>
+
+          <div class="step-detail-bar" id="step-detail-bar">
+            <span class="step-detail-badge" id="step-detail-badge">Крок 01</span>
+            <p class="step-detail-text" id="step-detail-text">Натисніть «Зареєструватися», вкажіть електронну пошту й підтвердіть профіль за 1 хвилину.</p>
+            <a href="#register" class="link-blue" id="step-detail-action" data-step-modal="register">Почати зараз →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ECOSYSTEM / SCROLLABLE BLOCKS ============ -->
+    <section id="ecosystem" class="ecosystem-section section">
+      <div class="container">
+        <div class="ecosystem-header" data-aos="fade-up">
+          <div>
+            <span class="sub-title">ЕКОСИСТЕМА ZEROCOIN</span>
+            <h2>Ще більше можливостей</h2>
+            <p class="subtitle">Гортайте горизонтально або використовуйте стрілки, щоб переглянути всі інструменти платформи.</p>
+          </div>
+
+          <div class="scroll-controls" aria-label="Керування прокруткою карток">
+            <button type="button" class="scroll-arrow-btn" id="eco-prev" aria-label="Попередні блоки">←</button>
+            <button type="button" class="scroll-arrow-btn" id="eco-next" aria-label="Наступні блоки">→</button>
+          </div>
+        </div>
+
+        <div class="scroll-cards-track" id="eco-scroll-track" data-aos="fade-up" data-aos-delay="100">
+          <article class="glass-card eco-card">
+            <div class="eco-card-top">
+              <span class="eco-tag">Спот 0.1%</span>
+              <span class="eco-num">01</span>
+            </div>
+            <h3>Спотова торгівля</h3>
+            <p>Понад 350 торгових пар із миттєвим виконанням ордерів, глибокою ліквідністю та прозорою книгою заявок.</p>
+            <a href="#markets" class="link-blue">Переглянути пари →</a>
+          </article>
+
+          <article class="glass-card eco-card">
+            <div class="eco-card-top">
+              <span class="eco-tag">Професійно</span>
+              <span class="eco-num">02</span>
+            </div>
+            <h3>Ф’ючерси та маржа</h3>
+            <p>Гнучкі контракти з контрольованим кредитним плечем, швидким стоп-лосом на графіку та захистом від ліквідації.</p>
+            <a href="#register" class="link-blue" data-auth-modal="register">Спробувати →</a>
+          </article>
+
+          <article class="glass-card eco-card">
+            <div class="eco-card-top">
+              <span class="eco-tag">0% комісії</span>
+              <span class="eco-num">03</span>
+            </div>
+            <h3>P2P-обмін напряму</h3>
+            <p>Купівля та продаж криптовалюти за гривню карткою будь-якого банку безпосередньо з перевіреними мерчантами.</p>
+            <a href="#register" class="link-blue" data-auth-modal="register">Купити через P2P →</a>
+          </article>
+
+          <article class="glass-card eco-card">
+            <div class="eco-card-top">
+              <span class="eco-tag">Пасивний дохід</span>
+              <span class="eco-num">04</span>
+            </div>
+            <h3>ZeroCoin Earn</h3>
+            <p>Гнучкі та фіксовані депозити, стейкінг популярних монет і щоденне нарахування відсотків на баланс.</p>
+            <a href="#register" class="link-blue" data-auth-modal="register">Почати заробляти →</a>
+          </article>
+
+          <article class="glass-card eco-card">
+            <div class="eco-card-top">
+              <span class="eco-tag">iOS / Android</span>
+              <span class="eco-num">05</span>
+            </div>
+            <h3>Мобільний застосунок</h3>
+            <p>Повний контроль портфеля в кишені: сповіщення про зміну ціни, біометричний захист та швидкі перекази 24/7.</p>
+            <a href="#about" class="link-blue">Детальніше →</a>
+          </article>
+
+          <article class="glass-card eco-card">
+            <div class="eco-card-top">
+              <span class="eco-tag">Автоматизація</span>
+              <span class="eco-num">06</span>
+            </div>
+            <h3>API та торгові боти</h3>
+            <p>Стабільне підключення через REST і WebSocket для автоматичних стратегій, портфельної аналітики й тестування.</p>
+            <a href="#register" class="link-blue" data-auth-modal="register">Отримати доступ →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REVIEWS SLIDER ============ -->
+    <section id="reviews" class="reviews-section section">
+      <div class="container">
+        <div class="ecosystem-header" data-aos="fade-up">
+          <div>
+            <span class="sub-title">ВІДГУКИ ТРЕЙДЕРІВ</span>
+            <h2>Що кажуть користувачі ZeroCoin</h2>
+            <p class="subtitle">Реальний досвід людей, які торгують та зберігають активи на платформі щодня.</p>
+          </div>
+
+          <div class="scroll-controls" aria-label="Керування слайдером відгуків">
+            <button type="button" class="scroll-arrow-btn" id="reviews-prev" aria-label="Попередній відгук">←</button>
+            <button type="button" class="scroll-arrow-btn" id="reviews-next" aria-label="Наступний відгук">→</button>
+          </div>
+        </div>
+
+        <div class="reviews-slider" id="reviews-slider" data-aos="fade-up" data-aos-delay="100">
+          <div class="reviews-viewport">
+            <div class="reviews-track" id="reviews-track">
+              <article class="glass-card review-card">
+                <div class="review-top">
+                  <div class="review-avatar">ОК</div>
+                  <div class="review-author">
+                    <h4>Олександр Ковальчук</h4>
+                    <span>Київ • Спот-трейдер</span>
+                  </div>
+                  <div class="review-stars" aria-label="Оцінка 5 з 5">★★★★★</div>
+                </div>
+                <p>«Зручний інтерфейс і нічого зайвого на екрані. Ордери виконуються миттєво, а світла тема дуже виручає при роботі вдень.»</p>
+              </article>
+
+              <article class="glass-card review-card">
+                <div class="review-top">
+                  <div class="review-avatar">МС</div>
+                  <div class="review-author">
+                    <h4>Марина Савченко</h4>
+                    <span>Львів • Інвестор з 2021 року</span>
+                  </div>
+                  <div class="review-stars" aria-label="Оцінка 5 з 5">★★★★★</div>
+                </div>
+                <p>«Подобається, що поповнення та перекази проходять без зайвих затримок. На телефоні все відкривається так само чітко, як і на ноутбуці.»</p>
+              </article>
+
+              <article class="glass-card review-card">
+                <div class="review-top">
+                  <div class="review-avatar">ДБ</div>
+                  <div class="review-author">
+                    <h4>Дмитро Бондар</h4>
+                    <span>Дніпро • Активний P2P-користувач</span>
+                  </div>
+                  <div class="review-stars" aria-label="Оцінка 5 з 5">★★★★★</div>
+                </div>
+                <p>«Користуюся P2P-обміном майже щотижня — зрозумілі умови, вигідний курс і жодного разу не виникало проблем із виведенням.»</p>
+              </article>
+
+              <article class="glass-card review-card">
+                <div class="review-top">
+                  <div class="review-avatar">ІМ</div>
+                  <div class="review-author">
+                    <h4>Ірина Мельник</h4>
+                    <span>Одеса • Початківець</span>
+                  </div>
+                  <div class="review-stars" aria-label="Оцінка 5 з 5">★★★★★</div>
+                </div>
+                <p>«Довго не наважувалася почати через складні графіки на інших біржах. Тут за покроковою інструкцією купила перші монети за кілька хвилин.»</p>
+              </article>
+
+              <article class="glass-card review-card">
+                <div class="review-top">
+                  <div class="review-avatar">АТ</div>
+                  <div class="review-author">
+                    <h4>Артем Ткаченко</h4>
+                    <span>Харків • Алготрейдер</span>
+                  </div>
+                  <div class="review-stars" aria-label="Оцінка 5 з 5">★★★★★</div>
+                </div>
+                <p>«Підключив аналітику через API й паралельно тримаю частину резерву у стейкінгу Earn. Служба підтримки відповіла в чаті за дві хвилини.»</p>
+              </article>
+
+              <article class="glass-card review-card">
+                <div class="review-top">
+                  <div class="review-avatar">ВП</div>
+                  <div class="review-author">
+                    <h4>Вікторія Поліщук</h4>
+                    <span>Вінниця • Довгостроковий холдер</span>
+                  </div>
+                  <div class="review-stars" aria-label="Оцінка 5 з 5">★★★★★</div>
+                </div>
+                <p>«Для мене на першому місці безпека коштів. Спокійно користуюся платформою завдяки 2FA, холодному зберіганню та прозорим резервам.»</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="reviews-dots" id="reviews-dots" role="tablist" aria-label="Сторінки відгуків"></div>
         </div>
       </div>
     </section>
@@ -736,6 +920,8 @@
       <button type="button" class="btn btn-blue btn-full" id="security-register-btn">Створити захищений акаунт</button>
     </div>
   </div>
+
+  <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Повернутися вгору" title="Вгору">↑</button>
 
   <!-- AOS Library (PR4) -->
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
