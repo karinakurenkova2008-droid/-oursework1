@@ -1646,18 +1646,18 @@ img, svg {
 
 /* Security Box - Bigger Lock with Cyber Security Scanner Beam */
 .security-box {
-  padding: 28px 24px;
+  padding: 22px 18px 22px 26px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
   position: relative;
   overflow: hidden;
 }
 
 .security-text {
   flex: 1;
-  max-width: 210px;
+  max-width: 205px;
   z-index: 2;
 }
 
@@ -1678,7 +1678,8 @@ img, svg {
 
 .lock-wrapper {
   flex-shrink: 0;
-  width: 230px;
+  width: 285px;
+  max-width: 58%;
   position: relative;
   display: flex;
   align-items: center;
@@ -1688,8 +1689,8 @@ img, svg {
 
 .lock-aura {
   position: absolute;
-  width: 190px;
-  height: 190px;
+  width: 240px;
+  height: 240px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(49, 109, 239, 0.45) 0%, transparent 70%);
   filter: blur(24px);
@@ -1700,8 +1701,8 @@ img, svg {
 
 .lock-pulse-ring {
   position: absolute;
-  width: 150px;
-  height: 150px;
+  width: 195px;
+  height: 195px;
   border-radius: 50%;
   border: 1.5px solid rgba(49, 109, 239, 0.5);
   pointer-events: none;
@@ -1745,7 +1746,7 @@ img, svg {
   z-index: 3;
   width: 100%;
   height: auto;
-  max-height: 215px;
+  max-height: 270px;
   object-fit: contain;
   margin: 0;
   filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 22px rgba(49, 109, 239, 0.45));
@@ -3337,7 +3338,7 @@ img, svg {
   }
 
   .lock-wrapper {
-    width: 180px;
+    width: 215px;
   }
 
   /* Steps - Clean 2x2 grid on Tablet */
@@ -3663,7 +3664,8 @@ img, svg {
   }
 
   .lock-wrapper {
-    width: 160px;
+    width: 230px;
+    max-width: 100%;
     margin: 0 auto;
   }
 
