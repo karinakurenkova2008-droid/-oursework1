@@ -1,4 +1,44 @@
+function forceScrollToHeroTop() {
+  const htmlEl = document.documentElement;
+  const prevBehavior = htmlEl.style.scrollBehavior;
+  htmlEl.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+  requestAnimationFrame(() => {
+    htmlEl.style.scrollBehavior = prevBehavior;
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+  if (window.location.hash) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  forceScrollToHeroTop();
+
+  // Keep section links scrolling smoothly without writing #hash into the URL
+  document
+    .querySelectorAll('a[href^="#"]:not([data-auth-modal]):not([data-toggle-markets]):not([data-open-news]):not([data-open-security]):not(#step-detail-action)')
+    .forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        const href = anchor.getAttribute("href");
+        if (!href) return;
+        if (href === "#") {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    });
+
   // --- 1. Mobile Drawer Navigation ---
   const burgerBtn = document.getElementById("burger-btn");
   const mobileMenu = document.getElementById("mobile-menu");
@@ -716,4 +756,8 @@ if (scrollTopBtn) {
 }
 
 window.addEventListener("scroll", updateScrollProgress, { passive: true });
+window.addEventListener("load", () => {
+  forceScrollToHeroTop();
+  updateScrollProgress();
+});
 updateScrollProgress();
