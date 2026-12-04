@@ -2611,12 +2611,15 @@ img, svg {
   filter: none !important;
 }
 
-[data-theme="light"] .hero-visual:hover .laptop-img.is-light-art {
-  filter: brightness(1.03) contrast(1.04) !important;
+/* Brighten & soften Laptop and Phone PNGs to match neutral frosty tone of Lock & Globe */
+[data-theme="light"] .laptop-img.is-light-png,
+[data-theme="light"] .phone-img.is-light-png,
+[data-theme="light"] .hero-visual:hover .laptop-img.is-light-png {
+  filter: brightness(1.10) contrast(0.89) saturate(0.84) !important;
 }
 
-[data-theme="light"] .hero-visual:hover .laptop-img.is-light-png {
-  filter: none !important;
+[data-theme="light"] .hero-visual:hover .laptop-img.is-light-art {
+  filter: brightness(1.03) contrast(1.04) !important;
 }
 
 [data-theme="light"] .globe-img {
