@@ -79,7 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // --- 2. Interactive Registration / Login Modal & Personal Cabinet ---
   const CABINET_STORAGE_KEY = "zerocoin-cabinet-v2";
   const AVATAR_EMOJIS = ["🚀", "💎", "🦊", "⚡", "👑", "🐉", "🐱", "🌌", "🔥", "🛸"];
-  const CORE_WALLET_COINS = ["BTC", "ETH", "SOL", "TON", "BNB", "XRP"];
+  const CORE_WALLET_COINS = ["BTC", "ETH", "SOL", "TON", "BNB", "XRP", "ADA"];
   const MARKET_COINS = {
     BTC:  { name: "Bitcoin",   price: 63362.92, change: "-0.85%", color: "#f59e0b", chart: [48, 44, 52, 39, 43, 30, 26] },
     ETH:  { name: "Ethereum",  price: 1865.00,  change: "-0.44%", color: "#3b82f6", chart: [42, 46, 38, 41, 33, 35, 29] },
@@ -569,21 +569,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (assetsList) {
       assetsList.innerHTML = items.map((item) => {
-        const actionBtn = item.sym === "USDT"
-          ? `<button type="button" class="asset-trade-mini" data-quick-coin="BTC">Купити BTC</button>`
-          : `<button type="button" class="asset-trade-mini" data-quick-coin="${item.sym}">Торгувати</button>`;
+        const coinObj = MARKET_COINS[item.sym];
+        const changeText = item.sym === "USDT" ? "+0.01%" : (coinObj ? coinObj.change : "0.00%");
+        const targetCoin = item.sym === "USDT" ? "BTC" : item.sym;
+        const chartPts = coinObj && coinObj.chart
+          ? coinObj.chart.map((y, idx) => `${idx * 30},${y}`).join(" ")
+          : "0,36 30,35 60,36 90,34 120,35 150,34 180,35";
         return `
           <div class="cabinet-asset-row">
-            <div class="asset-left">
-              <span class="asset-badge" style="background:${item.color}">${item.sym}</span>
-              <div><strong>${item.sym}</strong><span>${item.name}</span></div>
+            <svg class="asset-bg-chart" viewBox="0 0 180 72" preserveAspectRatio="none" aria-hidden="true">
+              <polygon fill="rgba(49, 109, 239, 0.14)" points="0,72 ${chartPts} 180,72"></polygon>
+              <polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${chartPts}"></polyline>
+            </svg>
+            <div class="asset-card-top">
+              <div class="asset-title-group">
+                <span class="asset-badge">${item.sym}</span>
+                <span class="asset-card-name">${item.name}</span>
+              </div>
+              <span class="asset-change-pill">${changeText}</span>
             </div>
-            <div class="asset-right">
+            <div class="asset-card-bottom">
               <div class="asset-amounts">
                 <strong>${formatCoinAmount(item.amount, item.sym)} ${item.sym}</strong>
                 <span>${formatUsd(item.usd)}</span>
               </div>
-              ${actionBtn}
+              <button type="button" class="asset-trade-mini" data-quick-coin="${targetCoin}">Торгувати</button>
             </div>
           </div>`;
       }).join("");
