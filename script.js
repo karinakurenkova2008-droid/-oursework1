@@ -1626,3 +1626,96 @@ window.addEventListener("load", () => {
   updateScrollProgress();
 });
 updateScrollProgress();
+
+// --- 7. AI Support Assistant ---
+(function initAISupport() {
+  const supportBtn = document.getElementById("ai-support-btn");
+  const chatWindow = document.getElementById("ai-chat-window");
+  const closeBtn = document.getElementById("ai-chat-close");
+  const chatForm = document.getElementById("ai-chat-form");
+  const chatInput = document.getElementById("ai-chat-input");
+  const messagesBox = document.getElementById("ai-chat-messages");
+  const quickChips = document.querySelectorAll(".ai-chip");
+
+  if (!supportBtn || !chatWindow || !chatForm || !chatInput || !messagesBox) return;
+
+  function toggleChat(force) {
+    const isOpen = force !== undefined ? force : !chatWindow.classList.contains("is-open");
+    chatWindow.classList.toggle("is-open", isOpen);
+    chatWindow.setAttribute("aria-hidden", String(!isOpen));
+    if (isOpen) {
+      setTimeout(() => chatInput.focus(), 120);
+    }
+  }
+
+  supportBtn.addEventListener("click", () => toggleChat());
+  if (closeBtn) closeBtn.addEventListener("click", () => toggleChat(false));
+
+  function getAIResponse(text) {
+    const q = text.toLowerCase();
+
+    if (q.includes("реєстр") || q.includes("зареєстр") || q.includes("рег") || q.includes("акаунт") || q.includes("почати")) {
+      return "Щоб зареєструватися, натисніть синю кнопку <b>«Зареєструватися»</b> у верхньому правому куті або введіть пошту на головному екрані та натисніть <b>«Почати торгувати»</b>. Після швидкої перевірки ви одразу потрапите в особистий кабінет!";
+    }
+    if (q.includes("увійти") || q.includes("вхід") || q.includes("зайти") || q.includes("логін") || q.includes("парол")) {
+      return "Для входу натисніть кнопку <b>«Увійти»</b> у верхній шапці сайту (або в мобільному меню на телефоні). У вікні оберіть вкладку «Увійти» та введіть свої дані.";
+    }
+    if (q.includes("кабінет") || q.includes("гаман") || q.includes("баланс") || q.includes("поповн") || q.includes("аватар") || q.includes("профіл")) {
+      return "Особистий кабінет відкривається після входу або реєстрації (кнопка з вашим іменем у шапці). Там є ваш гаманець, вибір валюти (USD, EUR, UAH), зміна аватара, історія операцій та швидка торгівля.";
+    }
+    if (q.includes("купити") || q.includes("прода") || q.includes("торгу") || q.includes("крипт") || q.includes("btc") || q.includes("eth") || q.includes("p2p")) {
+      return "Купити криптовалюту можна за 4 кроки: 1) Створіть акаунт, 2) Поповніть баланс або скористайтеся P2P, 3) Оберіть монету в кабінеті або таблиці <b>«Популярні ринки»</b>, 4) Натисніть «Купити».";
+    }
+    if (q.includes("безпек") || q.includes("захист") || q.includes("злам") || q.includes("safu") || q.includes("2fa")) {
+      return "На ZeroCoin діє багаторівневий захист: холодне зберігання активів, резервування 1:1 (SAFU-фонд), двофакторна автентифікація (2FA) та моніторинг 24/7. Натисніть <b>«Дізнатися більше»</b> у блоці «Безпека», щоб побачити деталі.";
+    }
+    if (q.includes("коміс") || q.includes("відсот") || q.includes("earn") || q.includes("дохід") || q.includes("стейк")) {
+      return "Комісія на спотовій торгівлі починається від <b>0.1%</b>, а на P2P-обміні — <b>0%</b>. Також у розділі «Екосистема» є <b>ZeroCoin Earn</b> для пасивного доходу.";
+    }
+    if (q.includes("тем") || q.includes("біл") || q.includes("світл") || q.includes("чорн") || q.includes("темн")) {
+      return "Ви можете миттєво перемикати світлу і темну тему кнопкою з іконкою сонця/місяця у верхній шапці сайту (або в мобільному меню). Ваш вибір зберігається автоматично!";
+    }
+    if (q.includes("привіт") || q.includes("хай") || q.includes("добрий")) {
+      return "Привіт! Чим можу допомогти по платформі ZeroCoin? Запитуйте про реєстрацію, кабінет, купівлю монет або безпеку.";
+    }
+    return "Гарне питання! На ZeroCoin ви можете зареєструватися у верхньому правому куті, переглянути курси в блоці <b>«Популярні ринки»</b>, почитати <b>«Новини»</b> або відкрити <b>«Особистий кабінет»</b> для торгівлі. Якщо потрібно щось конкретне — уточніть, будь ласка!";
+  }
+
+  function appendMessage(html, isUser) {
+    const msg = document.createElement("div");
+    msg.className = "ai-msg " + (isUser ? "ai-msg-user" : "ai-msg-bot");
+    if (isUser) {
+      msg.textContent = html;
+    } else {
+      msg.innerHTML = html;
+    }
+    messagesBox.appendChild(msg);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+    return msg;
+  }
+
+  function handleQuestion(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    appendMessage(trimmed, true);
+
+    const typing = appendMessage("Друкую відповідь...", false);
+    setTimeout(() => {
+      typing.innerHTML = getAIResponse(trimmed);
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }, 450);
+  }
+
+  chatForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = chatInput.value;
+    chatInput.value = "";
+    handleQuestion(val);
+  });
+
+  quickChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      handleQuestion(chip.getAttribute("data-q") || chip.textContent);
+    });
+  });
+})();

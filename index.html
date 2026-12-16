@@ -1188,6 +1188,47 @@
 
   <button type="button" class="scroll-top-btn" id="scroll-top-btn" aria-label="Повернутися вгору" title="Вгору">↑</button>
 
+  <!-- ============ AI SUPPORT WIDGET ============ -->
+  <div class="ai-support-widget" id="ai-support-widget">
+    <div class="ai-chat-window glass-card" id="ai-chat-window" aria-hidden="true">
+      <div class="ai-chat-header">
+        <div class="ai-chat-title">
+          <span class="ai-status-dot"></span>
+          <div>
+            <strong>ZeroCoin AI</strong>
+            <span>Підтримка 24/7</span>
+          </div>
+        </div>
+        <button type="button" class="ai-chat-close" id="ai-chat-close" aria-label="Закрити чат">✕</button>
+      </div>
+
+      <div class="ai-chat-messages" id="ai-chat-messages">
+        <div class="ai-msg ai-msg-bot">
+          Привіт! Я AI-помічник <strong>ZeroCoin</strong>. Підкажу, як зареєструватися, зайти в кабінет, купити криптовалюту або розібратися з будь-яким розділом сайту.
+        </div>
+      </div>
+
+      <div class="ai-quick-chips" id="ai-quick-chips">
+        <button type="button" class="ai-chip" data-q="Як зареєструватися?">Як зареєструватися?</button>
+        <button type="button" class="ai-chip" data-q="Де особистий кабінет?">Де кабінет?</button>
+        <button type="button" class="ai-chip" data-q="Як купити криптовалюту?">Як купити крипту?</button>
+        <button type="button" class="ai-chip" data-q="Чи безпечна біржа?">Безпека</button>
+      </div>
+
+      <form class="ai-chat-form" id="ai-chat-form">
+        <input type="text" id="ai-chat-input" placeholder="Задайте будь-яке питання..." autocomplete="off" required>
+        <button type="submit" class="ai-send-btn" aria-label="Надіслати">➤</button>
+      </form>
+    </div>
+
+    <button type="button" class="ai-support-btn" id="ai-support-btn" aria-label="AI Підтримка" title="AI Підтримка 24/7">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span class="ai-btn-badge">AI</span>
+    </button>
+  </div>
+
   <!-- AOS Library (PR4) -->
   <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
   <!-- Lottie Web Player (PR4) -->
