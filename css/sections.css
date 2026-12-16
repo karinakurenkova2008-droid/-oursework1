@@ -5,8 +5,8 @@
 /* --- 9. About Section ("Про нас") --- */
 .about-card {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 32px;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
   position: relative;
   padding: 44px 0 0 44px;
   align-items: flex-end;
@@ -113,11 +113,18 @@
   position: relative;
   z-index: 10;
   width: 100%;
-  max-width: 480px;
+  max-width: 520px;
   height: auto;
   object-fit: contain;
   object-position: bottom right;
   display: block;
+}
+
+[data-theme="light"] .phone-img,
+html.light .phone-img {
+  transform: scale(1.26) translate(90px, 56px);
+  transform-origin: bottom right;
+}
   margin: 0;
   margin-left: auto;
   margin-right: 0;

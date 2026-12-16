@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroCoin — Презентація курсової роботи</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0066ff;
+      --accent-soft: #eff6ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .toolbar span { font-size: 14px; color: var(--muted); }
+
+    .btn-print {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-print:hover { opacity: 0.92; }
+
+    .slide {
+      width: 1120px;
+      height: 630px;
+      margin: 0 auto 28px;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 48px 56px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand span { color: var(--accent); }
+
+    .slide-num {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .accent { color: var(--accent); }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .card p, .card li {
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 20px;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none; }
+      .slide {
+        box-shadow: none;
+        border: 1px solid #e2e8f0;
+        border-radius: 0;
+        margin: 0;
+        width: 100%;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span>Презентація курсової роботи «ZeroCoin» (10 слайдів, світла тема)</span>
+    <button class="btn-print" onclick="window.print()">Зберегти як PDF (Ctrl+P)</button>
+  </div>
+
+  <!-- Слайд 1 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">01 / 10</div>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="badge">Курсова робота • WEB-програмування та WEB-дизайн</div>
+      <h1>UI/UX дизайн та розробка лендінгу криптовалютної біржі <span class="accent">ZeroCoin</span></h1>
+      <p class="subtitle">«Торгуйте з упевненістю на новій хвилі» — від дизайн-макета у Figma до публікації адаптивного сайту на GitHub Pages.</p>
+    </div>
+    <div class="slide-footer">
+      <span>ZeroCoin Exchange</span>
+      <span>2026</span>
+    </div>
+  </section>
+
+  <!-- Слайд 2 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">02 / 10</div>
+    </div>
+    <h2>Актуальність та мета проєкту</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Проблема ринку</h3>
+        <p>Популярні криптобіржі перевантажені складними графіками та дрібними таблицями. Новачки губляться і закривають сайт, а досвідченим користувачам потрібен чистий інтерфейс без зайвого шуму.</p>
+      </div>
+      <div class="card">
+        <h3>Мета курсової роботи</h3>
+        <p>Розробити сучасний, простий і зрозумілий адаптивний сайт криптобіржі «ZeroCoin» — від проєктування у Figma до деплою на GitHub Pages з підтримкою світлої та темної тем.</p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Цільова аудиторія: новачки та трейдери 20–50 років</span>
+      <span>Вступ</span>
+    </div>
+  </section>
+
+  <!-- Слайд 3 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">03 / 10</div>
+    </div>
+    <h2>Концепція та структура сторінки</h2>
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card"><div class="stat-num">10M+</div><p>Користувачів</p></div>
+      <div class="card"><div class="stat-num">350+</div><p>Торгових пар</p></div>
+      <div class="card"><div class="stat-num">$2.1B+</div><p>Добовий обсяг</p></div>
+      <div class="card"><div class="stat-num">24/7</div><p>Підтримка</p></div>
+    </div>
+    <div class="card">
+      <h3>Послідовна логіка лендінгу</h3>
+      <ul>
+        <li><strong>Header & Hero:</strong> навігація, форма швидкого старту за поштою, 3D-ноутбук.</li>
+        <li><strong>Про нас:</strong> переваги платформи (Безпека, Швидкість, Підтримка) + 3D-смартфон.</li>
+        <li><strong>Ринки, Новини та Безпека:</strong> таблиця курсів (BTC, ETH, BNB, SOL, XRP), стрічка новин, захист активів.</li>
+        <li><strong>Швидкий старт та Глобальний ринок:</strong> 4 кроки купівлі криптовалюти та фінальний заклик.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 1.1</span>
+      <span>Структура інтерфейсу</span>
+    </div>
+  </section>
+
+  <!-- Слайд 4 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">04 / 10</div>
+    </div>
+    <h2>Проєктування у Figma: модульна сітка та ієрархія</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>12-колонкова модульна сітка</h3>
+        <ul>
+          <li>Основний десктопний фрейм: <strong>1278 × 3198 px</strong>.</li>
+          <li>Ширина колонки: <strong>57 px</strong> — єдині вертикальні осі для карток, кнопок і таблиць.</li>
+          <li>Окремий мобільний макет із сіткою <strong>2×2</strong> та вертикальним потоком секцій.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>3 рівні візуальної ієрархії</h3>
+        <ul>
+          <li><strong>1-й рівень:</strong> великий заголовок Hero, яскраво-сині кнопки, 3D-ілюстрації.</li>
+          <li><strong>2-й рівень:</strong> заголовки блоків та великі цифри статистики.</li>
+          <li><strong>3-й рівень:</strong> короткі описи, пункти списків і дати.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 1.2 & 1.5</span>
+      <span>Figma</span>
+    </div>
+  </section>
+
+  <!-- Слайд 5 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">05 / 10</div>
+    </div>
+    <h2>Стилістика Glassmorphism, кольори та типографіка</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Дві теми оформлення</h3>
+        <ul>
+          <li><strong>Темна тема:</strong> глибокий темно-синій фон, напівпрозоре скло, білий текст.</li>
+          <li><strong>Світла тема:</strong> чисті білі картки, світло-сірі межі, контрастний темно-графітовий текст.</li>
+          <li><strong>Єдиний акцент:</strong> фірмовий синій для кнопок та інтерактивних елементів.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Glassmorphism та шрифти</h3>
+        <ul>
+          <li>Ефект матового скла: <code>backdrop-filter: blur(20px)</code>, заокруглення <code>24 px</code>.</li>
+          <li>Шрифти <strong>Poppins</strong> та <strong>Inter</strong> із параметром <code>tabular-nums</code> для рівного вирівнювання цифр у таблицях.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 1.4 & 2.3</span>
+      <span>Візуальна система</span>
+    </div>
+  </section>
+
+  <!-- Слайд 6 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">06 / 10</div>
+    </div>
+    <h2>Верстка HTML5 та стилізація CSS3</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Семантичний HTML5</h3>
+        <ul>
+          <li>Чітка структура: <code>&lt;header&gt;</code>, <code>&lt;main&gt;</code> (5 секцій), <code>&lt;footer&gt;</code>.</li>
+          <li>3 модальні вікна (<code>role="dialog"</code>): авторизація <code>#authmodal</code>, новини <code>#news-modal</code>, безпека <code>#security-modal</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>CSS Grid, Flexbox та Таймлайн</h3>
+        <ul>
+          <li><strong>CSS Grid:</strong> сітка першого екрану, статистика, блок ринків, футер.</li>
+          <li><strong>Таймлайн «Швидкий старт»:</strong> відкрита лінія <code>.steps-timeline</code> зі світловим променем.</li>
+          <li><strong>CSS-змінні:</strong> миттєве перемикання тем без дублювання коду.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 2.1 & 2.2</span>
+      <span>HTML5 / CSS3</span>
+    </div>
+  </section>
+
+  <!-- Слайд 7 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">07 / 10</div>
+    </div>
+    <h2>Адаптивна верстка під різні пристрої</h2>
+    <div class="grid-4" style="grid-template-columns: repeat(3, 1fr); flex:1; align-items:stretch;">
+      <div class="card">
+        <h3>Десктоп (1280–1440 px)</h3>
+        <p>Повноцінна двоколонкова композиція, горизонтальне меню, широка таблиця ринків із графіками.</p>
+      </div>
+      <div class="card">
+        <h3>Планшет (768–1024 px)</h3>
+        <p>Статистика та кроки купівлі групуються в сітку 2×2, з'являється бургер-меню.</p>
+      </div>
+      <div class="card">
+        <h3>Смартфон (360–480 px)</h3>
+        <p>Одноколонковий потік, компактна таблиця без горизонтального зсуву, зручне керування однією рукою.</p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 2.4</span>
+      <span>Responsive Design</span>
+    </div>
+  </section>
+
+  <!-- Слайд 8 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">08 / 10</div>
+    </div>
+    <h2>Інтерактивність на JavaScript та анімації</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>JavaScript-логіка</h3>
+        <ul>
+          <li>Бургер-меню з блокуванням скролу фону.</li>
+          <li>Вікно реєстрації з перенесенням email, прогрес-баром та особистим кабінетом.</li>
+          <li>Розгортання 5 додаткових пар (ADA, AVAX, TON, DOGE, LINK).</li>
+          <li>Збереження теми в <code>localStorage</code> без блимання.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Візуальні ефекти</h3>
+        <ul>
+          <li><strong>AOS (Animate On Scroll):</strong> плавна поява блоків при гортанні.</li>
+          <li><strong>Lottie Web:</strong> інтерактивні векторні JSON-іконки.</li>
+          <li><strong>Canvas:</strong> фонові рухомі частинки, що адаптуються до теми.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 2.5 & 2.6</span>
+      <span>JavaScript & Animations</span>
+    </div>
+  </section>
+
+  <!-- Слайд 9 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">09 / 10</div>
+    </div>
+    <h2>Тестування та виправлення помилок</h2>
+    <div class="card" style="flex:1;">
+      <h3>Результати перевірки у Chrome та Edge (DevTools)</h3>
+      <ul>
+        <li><strong>Горизонтальний скрол:</strong> усунуто вихід фонових плям та зсув рядків таблиці на вузьких екранах.</li>
+        <li><strong>3D-ілюстрації у світлій темі:</strong> підготовлено прозорий фон, додано м'які тіні, вирівняно масштаби.</li>
+        <li><strong>Висота карток:</strong> збалансовано картки «Безпека», «Швидкість», «Підтримка» на мобільних пристроях.</li>
+        <li><strong>Позиція скролу:</strong> налаштовано скидання прокрутки вгору при відкритті сторінки.</li>
+        <li><strong>Організація файлів:</strong> чіткий поділ ресурсів на папки <code>images/</code> та <code>static/</code> із відносними шляхами.</li>
+      </ul>
+    </div>
+    <div class="slide-footer">
+      <span>Розділ 3.1 – 3.3</span>
+      <span>QA & Структура</span>
+    </div>
+  </section>
+
+  <!-- Слайд 10 -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="brand">Zero<span>Coin</span></div>
+      <div class="slide-num">10 / 10</div>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="badge">Розділ 3.4 • Висновки</div>
+      <h2>Публікація на GitHub Pages та підсумки</h2>
+      <p class="subtitle" style="margin-bottom:24px;">Проєкт завантажено до публічного репозиторію GitHub (з файлом <code>.nojekyll</code>) та розгорнуто через GitHub Pages. Усі секції, перемикач тем, анімації та особистий кабінет стабільно працюють на десктопі та смартфонах.</p>
+      <div class="card">
+        <h3>Дякую за увагу!</h3>
+        <p>Готовий сайт доступний онлайн: <strong>zerocoin-xi.vercel.app</strong></p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>ZeroCoin Exchange</span>
+      <span>Курсова робота виконана успішно</span>
+    </div>
+  </section>
+
+</body>
+</html>
