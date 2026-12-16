@@ -1639,6 +1639,35 @@ updateScrollProgress();
 
   if (!supportBtn || !chatWindow || !chatForm || !chatInput || !messagesBox) return;
 
+  let lastTopic = "";
+  let isOperatorMode = false;
+  let operatorName = "Олена";
+  const operatorNames = ["Олена", "Максим", "Софія", "Андрій", "Вікторія"];
+  const chatTitleStrong = chatWindow.querySelector(".ai-chat-title div strong");
+  const chatTitleSpan = chatWindow.querySelector(".ai-chat-title div span");
+  const operatorBtn = document.getElementById("ai-operator-btn");
+
+  function connectOperator() {
+    if (isOperatorMode) return;
+    isOperatorMode = true;
+    operatorName = operatorNames[Math.floor(Math.random() * operatorNames.length)];
+    if (operatorBtn) operatorBtn.style.display = "none";
+    const waitMsg = appendMessage("<i>З'єднуємо вас із вільним оператором підтримки...</i>", false);
+    setTimeout(() => {
+      if (chatTitleStrong) chatTitleStrong.textContent = "Оператор " + operatorName;
+      if (chatTitleSpan) chatTitleSpan.textContent = "Жива підтримка • Онлайн";
+      waitMsg.innerHTML = `Привіт! Мене звати <b>${operatorName}</b>, я оператор підтримки ZeroCoin. Підкажіть, будь ласка, що саме у вас сталося або з чим потрібна допомога?`;
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }, 900);
+  }
+
+  if (operatorBtn) {
+    operatorBtn.addEventListener("click", () => {
+      appendMessage("Покликати живого оператора", true);
+      connectOperator();
+    });
+  }
+
   function toggleChat(force) {
     const isOpen = force !== undefined ? force : !chatWindow.classList.contains("is-open");
     chatWindow.classList.toggle("is-open", isOpen);
@@ -1651,34 +1680,154 @@ updateScrollProgress();
   supportBtn.addEventListener("click", () => toggleChat());
   if (closeBtn) closeBtn.addEventListener("click", () => toggleChat(false));
 
-  function getAIResponse(text) {
-    const q = text.toLowerCase();
+  function getOperatorResponse(text) {
+    const q = text.toLowerCase().trim();
+    if (/^(привіт|вітаю|хай|добрий|здоров)/.test(q)) {
+      return "Привіт ще раз! Слухаю вас уважно, розкажіть, будь ласка, яке у вас питання?";
+    }
+    if (q.includes("гарного дня") || q.includes("дяку") || q.includes("спасиб")) {
+      return "Будь ласка! Рада була допомогти. Якщо ще щось знадобиться — пишіть у будь-який час, гарного вам дня!";
+    }
+    if (q.includes("кабінет") || q.includes("увійти") || q.includes("реєстр") || q.includes("парол")) {
+      return "Дивіться, тут усе просто: натисніть у верхньому правому куті кнопку «Увійти» або «Зареєструватися». Якщо вже ввели пошту на головному екрані, вона підтягнеться сама, залишиться лише придумати пароль.";
+    }
+    if (q.includes("грош") || q.includes("вивес") || q.includes("поповн") || q.includes("картк") || q.includes("p2p")) {
+      return "Поповнити рахунок або вивести кошти на картку найзручніше через наш P2P-розділ — там комісія 0%. Зайдіть у свій кабінет, оберіть потрібну валюту і натисніть «Поповнити». Якщо раптом щось зависне, напишіть мені номер заявки, я перевірю.";
+    }
+    if (q.includes("безпек") || q.includes("злам") || q.includes("перевір")) {
+      return "За це можете не хвилюватися — у нас усі основні кошти лежать на холодних гаманцях, плюс працює 2FA. Я б радила одразу після реєстрації увімкнути двофакторну перевірку в налаштуваннях, так точно буде спокійніше.";
+    }
+    return "Зрозуміла вас! Я вже зафіксувала ваше звернення. Якщо підкажете трохи детальніше, на якому саме кроці виникло питання (вхід, поповнення чи вибір монети), я одразу підкажу, куди натиснути.";
+  }
 
-    if (q.includes("реєстр") || q.includes("зареєстр") || q.includes("рег") || q.includes("акаунт") || q.includes("почати")) {
-      return "Щоб зареєструватися, натисніть синю кнопку <b>«Зареєструватися»</b> у верхньому правому куті або введіть пошту на головному екрані та натисніть <b>«Почати торгувати»</b>. Після швидкої перевірки ви одразу потрапите в особистий кабінет!";
+  function getAIResponse(text) {
+    const q = text.toLowerCase().trim();
+
+    if (isOperatorMode) {
+      return getOperatorResponse(text);
     }
+
+    if (q.includes("оператор") || q.includes("людин") || q.includes("менеджер") || q.includes("жив") || q.includes("покликати")) {
+      connectOperator();
+      return null;
+    }
+
+    if (/^(привіт|вітаю|хай|добрий|здоров|hello|hi)/.test(q)) {
+      lastTopic = "greeting";
+      return "Привіт! Я AI-консультант <b>ZeroCoin</b>. Можемо поспілкуватися про курси криптовалют, вигідну купівлю через P2P, пасивний дохід у Earn, безпеку акаунта або роботу нашої платформи. Що саме тебе цікавить?";
+    }
+
+    if (q.includes("гарного дня") || q.includes("хорошего дня") || q.includes("гарного вечора") || q.includes("удач") || q.includes("всього найкращого") || q.includes("бувай") || q.includes("пока")) {
+      return "Дякую, взаємно! Бажаю успіхів та вдалих угод на ZeroCoin!";
+    }
+
+    if (q.includes("як справи") || q.includes("как дела") || q.includes("що робиш") || q.includes("что делаешь") || q.includes("як ти") || q.includes("хто ти") || q.includes("кто ты")) {
+      return "Будь ласка, сформулюйте ваше питання стосовно сайту, курсів криптовалют, реєстрації, P2P-обміну чи безпеки — із радістю допоможу.";
+    }
+
+    if (q.includes("дяку") || q.includes("спасиб") || q.includes("супер") || q.includes("круто") || q.includes("клас")) {
+      return "Завжди радий допомогти! Якщо виникнуть ще питання про криптовалюту, торгівлю чи налаштування кабінету — просто напиши сюди.";
+    }
+
+    if (q.includes("вигідн") || q.includes("выгодн") || q.includes("краще купит") || q.includes("лучше купит") || q.includes("яку крипт") || q.includes("какую крипт") || q.includes("порад") || q.includes("посовет") || q.includes("вкласт") || q.includes("інвест") || q.includes("аналіз") || q.includes("росте") || q.includes("падає")) {
+      lastTopic = "analysis";
+      const rows = Array.from(document.querySelectorAll(".markets-table tbody tr"));
+      const parsed = rows.map((tr) => {
+        const pair = (tr.querySelector(".pair-cell b")?.textContent || "").trim();
+        const price = (tr.querySelector(".price-cell")?.textContent || "").trim();
+        const changeText = (tr.querySelector(".change-cell")?.textContent || "0%").trim();
+        const change = parseFloat(changeText.replace("%", "").replace("+", "")) || 0;
+        return { pair, price, changeText, change };
+      }).filter((item) => item.pair);
+
+      if (parsed.length > 0) {
+        const topGainer = [...parsed].sort((a, b) => b.change - a.change)[0];
+        const topDip = [...parsed].sort((a, b) => a.change - b.change)[0];
+        return `Я проаналізував поточний ринок на ZeroCoin:<br><br>` +
+          `📈 <b>Лідер росту зараз:</b> ${topGainer.pair} (ціна <b>${topGainer.price}</b>, зміна <b>${topGainer.changeText}</b>) — показує найкращий імпульс для трендової торгівлі.<br>` +
+          `💎 <b>Вигідно на просадці:</b> ${topDip.pair} (ціна <b>${topDip.price}</b>, зміна <b>${topDip.changeText}</b>) — можна взяти дешевше на відскок.<br><br>` +
+          `Для надійності новачкам зазвичай радять тримати основу портфеля в <b>BTC</b> або <b>ETH</b>, а частину — у перспективних альткоїнах. Пам'ятай: це ринковий огляд, а не фінансова гарантія.`;
+      }
+      return "Зараз на ринку найкращий ріст показує <b>BNB / USDT (+1.58%)</b>, а <b>BTC</b> та <b>SOL</b> торгуються на невеликій просадці — це зручний момент для поступового входу.";
+    }
+
+    if (q.includes("біткоїн") || q.includes("биткоин") || q.includes("btc")) {
+      lastTopic = "btc";
+      return "<b>Bitcoin (BTC)</b> зараз торгується на рівні <b>63,362.92 USDT</b> (зміна за добу: -0.85%). Це головний цифровий актив ринку з найбільшою ліквідністю. На ZeroCoin його можна купити на споті або через P2P без комісії. Хочеш дізнатися, як вигідно зайти в угоду?";
+    }
+
+    if (q.includes("ефір") || q.includes("eth") || q.includes("solana") || q.includes("sol") || q.includes("ton") || q.includes("bnb") || q.includes("xrp")) {
+      lastTopic = "altcoins";
+      return "На ZeroCoin доступно понад <b>350+ торгових пар</b>! Популярні зараз: <b>ETH</b> ($1,865), <b>BNB</b> ($609.89, +1.58%), <b>SOL</b> ($131.33), <b>XRP</b> ($0.52), а також TON, ADA, AVAX і LINK. Усі актуальні графіки є в таблиці «Популярні ринки».";
+    }
+
+    if (q.includes("курс") || q.includes("ціна") || q.includes("ринок") || q.includes("ринк") || q.includes("графік")) {
+      lastTopic = "markets";
+      return "Поточні курси оновлюються в блоці <b>«Популярні ринки»</b>. Натисни <b>«Переглянути всі →»</b> під таблицею, щоб відкрити додаткові монети, або зайди в особистий кабінет — там є інтерактивний термінал купівлі та продажу.";
+    }
+
+    if (q.includes("p2p") || q.includes("грн") || q.includes("гривн") || q.includes("картк") || q.includes("банк")) {
+      lastTopic = "p2p";
+      return "Через <b>P2P-обмін</b> на ZeroCoin можна купити або продати криптовалюту напряму з картки будь-якого українського банку в гривні з <b>0% комісією</b>. Усі угоди захищені ескроу-сервісом платформи.";
+    }
+
+    if (q.includes("earn") || q.includes("стейк") || q.includes("пасив") || q.includes("депозит") || q.includes("зароб")) {
+      lastTopic = "earn";
+      return "У розділі <b>ZeroCoin Earn</b> ти можеш отримувати пасивний дохід: є гнучкі депозити (зняття в будь-який момент) та фіксований стейкінг популярних монет із щоденним нарахуванням відсотків.";
+    }
+
+    if (q.includes("ф'ючерс") || q.includes("марж") || q.includes("плеч") || q.includes("бот") || q.includes("api")) {
+      lastTopic = "pro";
+      return "Для досвідчених трейдерів у нас є <b>ф'ючерси з контрольованим кредитним плечем</b>, швидкий стоп-лосс на графіку, а також <b>REST і WebSocket API</b> для підключення торгових ботів.";
+    }
+
+    if (q.includes("промокод") || q.includes("бонус") || q.includes("кешбек") || q.includes("знижк")) {
+      lastTopic = "promo";
+      return "У нас діють тестові промокоди для кабінету: <b>START500</b> (дає +500 USDT на тестовий баланс) та <b>ZEROCOIN-VIP</b> (+20% кешбеку комісії). Ввести їх можна прямо в особистому кабінеті!";
+    }
+
+    if (q.includes("реєстр") || q.includes("зареєстр") || q.includes("акаунт") || q.includes("почати")) {
+      lastTopic = "register";
+      return "Реєстрація займає до 1 хвилини: введи пошту на першому екрані або натисни <b>«Зареєструватися»</b> в шапці. Одразу після цього відкриється твій особистий кабінет із гаманцем.";
+    }
+
     if (q.includes("увійти") || q.includes("вхід") || q.includes("зайти") || q.includes("логін") || q.includes("парол")) {
-      return "Для входу натисніть кнопку <b>«Увійти»</b> у верхній шапці сайту (або в мобільному меню на телефоні). У вікні оберіть вкладку «Увійти» та введіть свої дані.";
+      lastTopic = "login";
+      return "Щоб увійти, натисни кнопку <b>«Увійти»</b> у правому верхньому куті (або в бургер-меню на телефоні) та обери вкладку авторизації.";
     }
-    if (q.includes("кабінет") || q.includes("гаман") || q.includes("баланс") || q.includes("поповн") || q.includes("аватар") || q.includes("профіл")) {
-      return "Особистий кабінет відкривається після входу або реєстрації (кнопка з вашим іменем у шапці). Там є ваш гаманець, вибір валюти (USD, EUR, UAH), зміна аватара, історія операцій та швидка торгівля.";
+
+    if (q.includes("кабінет") || q.includes("гаман") || q.includes("баланс") || q.includes("поповн") || q.includes("аватар") || q.includes("валют")) {
+      lastTopic = "cabinet";
+      return "В <b>Особистому кабінеті</b> ти можеш переглядати свій баланс у різних валютах (USD, EUR, UAH), змінювати аватар, копіювати API-ключ, активувати промокоди та робити миттєві угоди купівлі/продажу.";
     }
-    if (q.includes("купити") || q.includes("прода") || q.includes("торгу") || q.includes("крипт") || q.includes("btc") || q.includes("eth") || q.includes("p2p")) {
-      return "Купити криптовалюту можна за 4 кроки: 1) Створіть акаунт, 2) Поповніть баланс або скористайтеся P2P, 3) Оберіть монету в кабінеті або таблиці <b>«Популярні ринки»</b>, 4) Натисніть «Купити».";
+
+    if (q.includes("безпек") || q.includes("захист") || q.includes("злам") || q.includes("safu") || q.includes("2fa") || q.includes("надійн")) {
+      lastTopic = "security";
+      return "Безпека — наш головний пріоритет: 95%+ активів зберігаються на холодних гаманцях, працює резервування 1:1 (SAFU-фонд), 2FA та моніторинг транзакцій 24/7. Натисни «Дізнатися більше» у блоці безпеки, щоб побачити деталі.";
     }
-    if (q.includes("безпек") || q.includes("захист") || q.includes("злам") || q.includes("safu") || q.includes("2fa")) {
-      return "На ZeroCoin діє багаторівневий захист: холодне зберігання активів, резервування 1:1 (SAFU-фонд), двофакторна автентифікація (2FA) та моніторинг 24/7. Натисніть <b>«Дізнатися більше»</b> у блоці «Безпека», щоб побачити деталі.";
+
+    if (q.includes("коміс") || q.includes("скільки") || q.includes("кошту")) {
+      if (lastTopic === "p2p") {
+        return "На <b>P2P-обміні</b> комісія складає <b>0%</b> — ти платиш лише за курсом обраного мерчанта.";
+      }
+      return "Комісія на спотовій торгівлі дуже низька — від <b>0.1%</b> за угоду, а для P2P-переказів — взагалі <b>0%</b>.";
     }
-    if (q.includes("коміс") || q.includes("відсот") || q.includes("earn") || q.includes("дохід") || q.includes("стейк")) {
-      return "Комісія на спотовій торгівлі починається від <b>0.1%</b>, а на P2P-обміні — <b>0%</b>. Також у розділі «Екосистема» є <b>ZeroCoin Earn</b> для пасивного доходу.";
-    }
+
     if (q.includes("тем") || q.includes("біл") || q.includes("світл") || q.includes("чорн") || q.includes("темн")) {
-      return "Ви можете миттєво перемикати світлу і темну тему кнопкою з іконкою сонця/місяця у верхній шапці сайту (або в мобільному меню). Ваш вибір зберігається автоматично!";
+      return "Перемкнути світлу або темну тему можна в один клік кнопкою сонця/місяця у верхній шапці. Сайт запам'ятає твій вибір автоматично!";
     }
-    if (q.includes("привіт") || q.includes("хай") || q.includes("добрий")) {
-      return "Привіт! Чим можу допомогти по платформі ZeroCoin? Запитуйте про реєстрацію, кабінет, купівлю монет або безпеку.";
+
+    if (q.includes("детал") || q.includes("більше") || q.includes("як це") || q.includes("поясн")) {
+      if (lastTopic === "btc" || lastTopic === "markets") {
+        return "Щоб купити монету на ZeroCoin, не обов'язково брати цілий біткоїн — можна почати навіть з невеликої суми в USDT або гривні через P2P, а курс фіксується миттєво в момент угоди.";
+      }
+      if (lastTopic === "earn") {
+        return "У ZeroCoin Earn відсотки нараховуються щодня прямо на твій гаманець. Гнучкі плани підходять тим, хто хоче мати доступ до грошей у будь-який момент.";
+      }
+      return "Розкажи, що саме тебе цікавить детальніше: курси монет, P2P-обмін, пасивний дохід, безпека чи робота особистого кабінету?";
     }
-    return "Гарне питання! На ZeroCoin ви можете зареєструватися у верхньому правому куті, переглянути курси в блоці <b>«Популярні ринки»</b>, почитати <b>«Новини»</b> або відкрити <b>«Особистий кабінет»</b> для торгівлі. Якщо потрібно щось конкретне — уточніть, будь ласка!";
+
+    return "Цікаве питання! На <b>ZeroCoin</b> усе побудовано так, щоб було зручно і новачкам, і профі: є спот від 0.1%, P2P без комісії, стейкінг Earn та захист SAFU 24/7. Запитай мене про будь-яку монету, комісію, безпеку або функцію сайту — я детально поясню!";
   }
 
   function appendMessage(html, isUser) {
@@ -1699,11 +1848,16 @@ updateScrollProgress();
     if (!trimmed) return;
     appendMessage(trimmed, true);
 
-    const typing = appendMessage("Друкую відповідь...", false);
+    const typing = appendMessage(isOperatorMode ? `${operatorName} друкує...` : "Друкую відповідь...", false);
     setTimeout(() => {
-      typing.innerHTML = getAIResponse(trimmed);
+      const reply = getAIResponse(trimmed);
+      if (reply === null) {
+        typing.remove();
+        return;
+      }
+      typing.innerHTML = reply;
       messagesBox.scrollTop = messagesBox.scrollHeight;
-    }, 450);
+    }, isOperatorMode ? 700 : 450);
   }
 
   chatForm.addEventListener("submit", (e) => {
@@ -1714,6 +1868,7 @@ updateScrollProgress();
   });
 
   quickChips.forEach((chip) => {
+    if (chip.id === "ai-operator-btn") return;
     chip.addEventListener("click", () => {
       handleQuestion(chip.getAttribute("data-q") || chip.textContent);
     });
