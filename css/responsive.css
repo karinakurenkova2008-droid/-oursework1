@@ -1091,3 +1091,58 @@
     gap: 20px;
   }
 }
+
+/* --- Mobile & Tablet fix for About section & Phone illustration --- */
+@media (max-width: 1024px) {
+  .about-card {
+    grid-template-columns: 1fr !important;
+    padding: 32px 0 0 24px !important;
+    gap: 24px !important;
+    text-align: left;
+  }
+
+  .about-info {
+    padding-right: 24px !important;
+    padding-bottom: 0 !important;
+  }
+
+  .about-art,
+  .phone-wrapper {
+    justify-content: flex-end !important;
+    align-items: flex-end !important;
+  }
+
+  .phone-img {
+    max-width: 380px !important;
+    width: 100% !important;
+    transform: none !important;
+    margin: 0 !important;
+    object-position: bottom right !important;
+  }
+
+  [data-theme="light"] .phone-img,
+  html.light .phone-img {
+    max-width: 380px !important;
+    width: 100% !important;
+    transform: scale(1.18) translate(22px, 24px) !important;
+    transform-origin: bottom right !important;
+    margin: 0 !important;
+    object-position: bottom right !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .about-card {
+    padding: 24px 0 0 16px !important;
+  }
+
+  .about-info {
+    padding-right: 16px !important;
+  }
+
+  .phone-img,
+  [data-theme="light"] .phone-img,
+  html.light .phone-img {
+    max-width: 320px !important;
+  }
+}
