@@ -1626,8 +1626,6 @@ window.addEventListener("load", () => {
   updateScrollProgress();
 });
 updateScrollProgress();
-
-// --- 7. AI Support Assistant ---
 (function initAISupport() {
   const supportBtn = document.getElementById("ai-support-btn");
   const chatWindow = document.getElementById("ai-chat-window");
